@@ -1,0 +1,102 @@
+services:
+  doccerto-backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: doccerto-backend
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      ENV: ${ENV:-production}
+      DEBUG: ${DEBUG:-false}
+      APP_DOMAIN: ${APP_DOMAIN:-doccerto.senslabs.com.br}
+      API_DOMAIN: ${API_DOMAIN:-api-doccerto.senslabs.com.br}
+      ACME_EMAIL: ${ACME_EMAIL:-contato@senslabs.com.br}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://doccerto.senslabs.com.br}
+      POSTGRES_USER: ${POSTGRES_USER:-doccerto_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: ${POSTGRES_DB:-doccerto}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://doccerto_user:changeme@postgres:5432/doccerto}
+      SECRET_KEY: ${SECRET_KEY:-changeme_secret_key}
+      JWT_SECRET: ${JWT_SECRET:-changeme_jwt_secret}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:-}
+      MERCADOPAGO_PUBLIC_KEY: ${MERCADOPAGO_PUBLIC_KEY:-}
+      MERCADOPAGO_WEBHOOK_SECRET: ${MERCADOPAGO_WEBHOOK_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-smtp-relay.brevo.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_TLS: ${SMTP_TLS:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Sens Labs}
+      EMAIL_FROM: ${EMAIL_FROM:-contato@senslabs.com.br}
+      STORAGE_DIR: ${STORAGE_DIR:-/app/backend/storage/requests}
+      SAMPLE_DOCS_DIR: ${SAMPLE_DOCS_DIR:-/app/sample_docs}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+      SAVED_MINUTES_PER_BLOCKED_ATTEMPT: ${SAVED_MINUTES_PER_BLOCKED_ATTEMPT:-8}
+      DEFAULT_LGPD_RETENTION_DAYS: ${DEFAULT_LGPD_RETENTION_DAYS:-30}
+      LGPD_EXPIRING_SOON_DAYS: ${LGPD_EXPIRING_SOON_DAYS:-7}
+      IMAGE_MIN_SHORT_SIDE_PX: ${IMAGE_MIN_SHORT_SIDE_PX:-600}
+      IMAGE_MIN_LONG_SIDE_PX: ${IMAGE_MIN_LONG_SIDE_PX:-800}
+      IMAGE_ANALYSIS_MAX_SIDE_PX: ${IMAGE_ANALYSIS_MAX_SIDE_PX:-1000}
+      IMAGE_MIN_BRIGHTNESS: ${IMAGE_MIN_BRIGHTNESS:-45.0}
+      IMAGE_MAX_BRIGHTNESS: ${IMAGE_MAX_BRIGHTNESS:-242.0}
+      DEFAULT_MIN_SHARPNESS_SCORE: ${DEFAULT_MIN_SHARPNESS_SCORE:-85.0}
+      PDF_FUTURE_DUE_DATE_TOLERANCE_DAYS: ${PDF_FUTURE_DUE_DATE_TOLERANCE_DAYS:-35}
+      PBKDF2_ITERATIONS: ${PBKDF2_ITERATIONS:-120000}
+      SEED_ON_STARTUP: ${SEED_ON_STARTUP:-true}
+    volumes:
+      - doccerto_storage:/app/backend/storage
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - senslabs_shared
+
+  doccerto-frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN:-api-doccerto.senslabs.com.br}
+        NEXT_PUBLIC_ENV: ${ENV:-production}
+    container_name: doccerto-frontend
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: https://${API_DOMAIN:-api-doccerto.senslabs.com.br}
+    depends_on:
+      doccerto-backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - senslabs_shared
+
+volumes:
+  doccerto_storage:
+
+networks:
+  senslabs_shared:
+    external: true
