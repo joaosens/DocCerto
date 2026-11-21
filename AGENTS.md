@@ -16,6 +16,10 @@ Você é um Staff Software Engineer autônomo responsável por construir o MVP c
 
 5. **Zero Placeholders:** É proibido deixar `TODO`, `FIXME`, `pass`, funções vazias ou validações falsas (`return True`). Execute os testes automatizados e o build de produção ao final de cada fase antes de avançar.
 
+6. **Identidade Visual & Design System Híbrido Sens Labs (Proibido Template Genérico):** É estritamente proibido desfazer, sobrescrever ou substituir o Design System da **Sens Labs** por estética genérica de template Tailwind/MUI (`rounded-xl`, `rounded-2xl`, `rounded-full` ou paleta `indigo`/`blue` padrão). Qualquer manutenção ou refatoração de frontend DEVE preservar os tokens de `tailwind.config.js` / `tailwind.config.ts` e `globals.css`, o monograma hexagonal oficial `SL` e a estratégia híbrida:
+   * **Portão de Entrada (`AuthLayout.tsx` e `/login`):** 100% Dark Mode Sens Labs (`obsidian #121214`, `graphite #18181b`, `elevated #1e1e22`, `steel #71717a`, `titanium #a1a1aa`, `silver #e4e4e7`, `ice #fafafa`, fundo `bg-blueprint-grid`, hairline metálico superior e corner brackets técnicos).
+   * **Chão de Fábrica (`DashboardLayout.tsx`, Painéis Internos e `/c/[token]`):** Light Mode B2B de alta legibilidade (`bg-slate-50`, superfícies frias `bg-zinc-100`, cards `bg-white border-slate-200`, ações primárias em `bg-obsidian text-ice hover:bg-graphite`), geometria seca e afiada (`rounded-md` e `rounded-sm`), tipografia técnica (`font-display` *Space Grotesk* em títulos, `font-sans` *Inter* em tabelas/corpo, `font-mono tabular-nums` *JetBrains Mono* em IDs, protocolos, CPFs/CNPJs, hashes e métricas) e badges de status corporativos dessaturados (`emerald-50/75 border-emerald-300/80 text-emerald-800`, `amber-50/75 border-amber-300/80 text-amber-800`, `rose-50/75 border-rose-300/80 text-rose-800`).
+
 ## 1. Visão do Produto & Core Loop
 
 Escritórios de contabilidade, imobiliárias, departamentos pessoais (admissão CLT) e despachantes perdem horas diárias cobrando clientes no WhatsApp porque recebem fotos tremidas/escuras de RG/CNH, PDFs protegidos por senha (como faturas bancárias fechadas), certidões vencidas, documentos de terceiros com CPF errado ou apenas a frente do documento sem o verso.
@@ -81,15 +85,21 @@ doc-certo/
     ├── package.json
     ├── tsconfig.json
     ├── next.config.mjs
+    ├── tailwind.config.js
+    ├── tailwind.config.ts
     └── src/
         ├── app/
+        │   ├── globals.css
         │   ├── layout.tsx
+        │   ├── login/page.tsx        # Portão de Entrada (AuthLayout Dark Mode Sens Labs)
         │   ├── page.tsx              # Dashboard do Escritório: Pacotes Prontos, Cobranças Evitadas (Erros Barrados Sozinhos) e Novo Link
         │   ├── requests/new/page.tsx # Gerador Rápido de Link de Onboarding com validação CPF/CNPJ em tempo real
         │   ├── requests/[id]/page.tsx# Visão do Analista: Status item a item, Histórico de Arquivos Barrados, Preview e Download Dossiê .ZIP
         │   ├── templates/page.tsx    # Biblioteca e Editor de Templates (Contábil, Imobiliário, Admissão RH)
         │   └── c/[token]/page.tsx    # Portal Público Mobile-First do Cliente ("Zero-Login") com pré-validação instantânea no navegador
         ├── components/
+        │   ├── AuthLayout.tsx        # Shell Dark Mode Sens Labs para Login/Portão de Entrada
+        │   ├── DashboardLayout.tsx   # Shell Light Mode "Chão de Fábrica" com monograma SL, cantos secos e superfícies zinc/slate
         │   ├── SmartDocumentSlot.tsx # Slot de upload com pré-scanner Canvas, feedback educativo de reprovação e barra de métricas
         │   ├── RejectionTelemetryCard.tsx # Mostra quantos envios ruins o portal já barrou sem incomodar o analista
         │   ├── TestSamplePicker.tsx  # Botões rápidos no modo demo ("Testar Foto Borrada", "Testar PDF Vencido", "Testar Doc Válido")
@@ -208,10 +218,10 @@ Quando solicitado pelo analista em `/api/requests/{id}/export-zip`:
 
 ## 6. Experiência de Usuário (Frontend Next.js)
 
-Design B2B moderno, confiável e ultra-intuitivo (estética limpa estilo fintech/govtech moderna: fundo `bg-slate-50`, cards `bg-white border-slate-200`, verde esmeralda para itens homologados, vermelho claro educativo com dicas práticas quando um arquivo é barrado, `tabular-nums` em todos os protocolos, hashes e indicadores):
+Design System Híbrido **Sens Labs** (estritamente preservado nas refatorações): **Portão de Entrada (`AuthLayout.tsx` / `/login`)** em Dark Mode metálico (`obsidian`/`graphite`, `blueprint-grid`, hairline e corner brackets) e **Chão de Fábrica (`DashboardLayout.tsx` + painéis internos)** em Light Mode técnico de alta precisão (`bg-slate-50`, superfícies `bg-zinc-100`, cards `bg-white border-slate-200`, geometria seca `rounded-md`/`rounded-sm` sem `rounded-xl`/`rounded-2xl`/`rounded-full`, ações primárias `bg-obsidian text-ice`, `Space Grotesk` + `Inter` + `JetBrains Mono tabular-nums` em protocolos/hashes/CPFs e badges corporativos dessaturados):
 
 1. **Dashboard do Escritório (`/`):**
-   * 4 KPIs de Alto Impacto: **Dossiês Prontos p/ Baixar** (destaque verde), **Coletas em Andamento**, **Envios Ruins Barrados Sozinhos** (destaque índigo mostrando o valor "Zero-Cobrança" na prática) e **Tempo de Analista Poupado**.
+   * 4 KPIs de Alto Impacto: **Dossiês Prontos p/ Baixar** (destaque verde dessaturado), **Coletas em Andamento**, **Envios Ruins Barrados Sozinhos** (destaque técnico `obsidian` mostrando o valor "Zero-Cobrança" na prática) e **Tempo de Analista Poupado**.
    * Tabela de solicitações com barra de progresso (`3/3 itens validados`), botão rápido para copiar o Link do Cliente, botão de WhatsApp pré-formatado e download direto do `.ZIP`.
 
 2. **Detalhe da Coleta para o Analista (`/requests/[id]`):**
@@ -271,3 +281,4 @@ O trabalho só estará concluído quando TODOS os itens abaixo forem verdadeiros
 3. Zero dependência de binários externos frágeis (`tesseract`, `poppler`, `opencv-python`) ou APIs pagas de LLM.
 4. Fotos borradas, escuras, PDFs protegidos por senha, CPFs divergentes e comprovantes vencidos são efetivamente barrados com mensagens claras em português e contabilizados no painel de "Cobranças Evitadas".
 5. Quando todos os documentos exigidos passam na validação, a solicitação muda automaticamente para `READY_FOR_REVIEW` e gera um `.ZIP` íntegro contendo os arquivos renomeados e o `00_CERTIFICADO_CONFORMIDADE.pdf` com hashes `SHA-256`.
+6. O frontend preserva integralmente o **Design System Híbrido Sens Labs** (`AuthLayout.tsx` Dark Mode + `DashboardLayout.tsx` Light Mode, `tailwind.config.js` com tokens Sens Labs, geometria seca `rounded-md`/`rounded-sm`, tipografia `Space Grotesk` + `Inter` + `JetBrains Mono` e badges dessaturados, com zero `rounded-xl`, `rounded-2xl`, `rounded-full` ou regressão para estética Tailwind genérica).
