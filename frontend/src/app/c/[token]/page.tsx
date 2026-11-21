@@ -5,16 +5,12 @@ import { useParams } from "next/navigation";
 import { CheckCircle2, Eye, FileCheck2, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import {
   fetchPublicChecklist,
-  fetchSampleAsFile,
-  fetchSampleDocs,
   recordClientBlock,
   uploadDocument,
   type PublicPortalChecklist,
-  type SampleDocInfo,
 } from "@/lib/api";
 import { prevalidateFileInBrowser } from "@/lib/client-prevalidator";
 import { SmartDocumentSlot, type SlotFeedback } from "@/components/SmartDocumentSlot";
-import { TestSamplePicker } from "@/components/TestSamplePicker";
 import { SectorBadge } from "@/components/StatusBadge";
 
 export default function PublicClientPortalPage() {
@@ -22,7 +18,6 @@ export default function PublicClientPortalPage() {
   const token = params?.token;
 
   const [checklist, setChecklist] = useState<PublicPortalChecklist | null>(null);
-  const [samples, setSamples] = useState<SampleDocInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyRuleId, setBusyRuleId] = useState<number | null>(null);
@@ -31,12 +26,8 @@ export default function PublicClientPortalPage() {
   const loadChecklist = useCallback(async () => {
     if (!token) return;
     try {
-      const [data, sampleList] = await Promise.all([
-        fetchPublicChecklist(token),
-        fetchSampleDocs().catch(() => [] as SampleDocInfo[]),
-      ]);
+      const data = await fetchPublicChecklist(token);
       setChecklist(data);
-      setSamples(sampleList);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Link de coleta inválido ou expirado.");
@@ -162,16 +153,6 @@ export default function PublicClientPortalPage() {
     } finally {
       setBusyRuleId(null);
     }
-  };
-
-  const handleInjectSample = async (ruleId: number, filename: string) => {
-    if (!token) return;
-    const slotEl = document.getElementById(`slot-rule-${ruleId}`);
-    if (slotEl) {
-      slotEl.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    const sampleFile = await fetchSampleAsFile(filename, token, ruleId);
-    await handleFileSubmission(ruleId, sampleFile);
   };
 
   if (loading) {
@@ -312,13 +293,6 @@ export default function PublicClientPortalPage() {
           </div>
         )}
 
-        {/* Simulador rápido de 1 clique */}
-        <TestSamplePicker
-          samples={samples}
-          items={checklist.items}
-          onInjectSample={handleInjectSample}
-        />
-
         {/* Lista de Slots Inteligentes */}
         <div className="space-y-4">
           {checklist.items.map((item) => (
@@ -337,8 +311,8 @@ export default function PublicClientPortalPage() {
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
             Validação óptica HTML5 Canvas + Auditoria determinística SHA-256
           </span>
-          <span className="inline-flex items-center gap-1 tabular-nums">
-            <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+          <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+            <Sparkles className="h-3.5 w-3.5 text-slate-600" />
             {checklist.blocked_attempts_count} erro(s) prevenido(s) neste envio
           </span>
         </footer>

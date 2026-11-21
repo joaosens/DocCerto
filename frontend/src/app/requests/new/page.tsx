@@ -226,27 +226,9 @@ export default function NewCollectionRequestPage() {
             </div>
 
             <div>
-              <div className="flex items-center justify-between">
-                <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">
-                  CPF ou CNPJ do Titular (Módulo-11 em tempo real)
-                </label>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setTaxIdInput("529.982.247-25")}
-                    className="font-mono text-[11px] font-semibold text-slate-700 hover:underline"
-                  >
-                    Usar CPF Demo
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTaxIdInput("11.222.333/0001-81")}
-                    className="font-mono text-[11px] font-semibold text-slate-700 hover:underline"
-                  >
-                    Usar CNPJ Demo
-                  </button>
-                </div>
-              </div>
+              <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                CPF ou CNPJ do Titular (Módulo-11 em tempo real)
+              </label>
               <input
                 type="text"
                 required

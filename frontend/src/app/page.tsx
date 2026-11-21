@@ -13,15 +13,24 @@ import {
   Plus,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   Timer,
   Trash2,
 } from "lucide-react";
 import {
   fetchRequests,
   getExportZipUrl,
+  getStoredAuth,
+  type AuthSession,
   type CollectionRequestSummary,
   type DashboardKPIs,
 } from "@/lib/api";
+import {
+  getLandingPreviewMode,
+  setLandingPreviewMode,
+  VIEW_MODE_EVENT,
+} from "@/components/AppShell";
+import { LandingPageView } from "@/components/LandingPageView";
 import { SectorBadge, StatusBadge } from "@/components/StatusBadge";
 
 const EMPTY_KPIS: DashboardKPIs = {
@@ -33,7 +42,11 @@ const EMPTY_KPIS: DashboardKPIs = {
   saved_minutes_estimate: 0,
 };
 
-export default function DashboardPage() {
+function AuthenticatedDashboard({
+  onOpenLandingPreview,
+}: {
+  onOpenLandingPreview: () => void;
+}) {
   const [kpis, setKpis] = useState<DashboardKPIs>(EMPTY_KPIS);
   const [requests, setRequests] = useState<CollectionRequestSummary[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -94,14 +107,22 @@ export default function DashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-            Central de Coleta & Homologação
+            Central de Coleta &amp; Homologação
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Acompanhe dossiês 100% conferidos automaticamente antes mesmo de chegar à mesa do analista.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onOpenLandingPreview}
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 bg-zinc-100 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-2xs hover:bg-zinc-200"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-emerald-700" />
+            Simulador Onboarding Mágico
+          </button>
           <button
             type="button"
             onClick={() => void loadData()}
@@ -217,7 +238,7 @@ export default function DashboardPage() {
 
         {error && (
           <div className="border-b border-rose-300/80 bg-rose-50/75 px-5 py-3 text-sm text-rose-800">
-            {error} — verifique se a API FastAPI está rodando em <code className="font-mono">localhost:8000</code>.
+            {error} — verifique se a API FastAPI está rodando e acessível.
           </div>
         )}
 
@@ -225,7 +246,7 @@ export default function DashboardPage() {
           <table className="min-w-full divide-y divide-zinc-200 text-left text-sm">
             <thead className="bg-zinc-100/90 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               <tr>
-                <th className="px-5 py-3.5">Protocolo & Cliente</th>
+                <th className="px-5 py-3.5">Protocolo &amp; Cliente</th>
                 <th className="px-5 py-3.5">Checklist / Playbook</th>
                 <th className="px-5 py-3.5">Progresso</th>
                 <th className="px-5 py-3.5">Bloqueios Evitados</th>
@@ -383,5 +404,41 @@ export default function DashboardPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function HomePage() {
+  const [auth, setAuth] = useState<AuthSession | null>(null);
+  const [landingPreview, setLandingPreview] = useState(false);
+
+  useEffect(() => {
+    const sync = () => {
+      setAuth(getStoredAuth());
+      setLandingPreview(getLandingPreviewMode());
+    };
+    sync();
+    window.addEventListener("doccerto-auth-changed", sync);
+    window.addEventListener(VIEW_MODE_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("doccerto-auth-changed", sync);
+      window.removeEventListener(VIEW_MODE_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  if (!auth || landingPreview) {
+    return (
+      <LandingPageView
+        activeSession={auth}
+        onEnterDashboard={() => setLandingPreviewMode(false)}
+      />
+    );
+  }
+
+  return (
+    <AuthenticatedDashboard
+      onOpenLandingPreview={() => setLandingPreviewMode(true)}
+    />
   );
 }

@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <pattern id="bp-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#a1a1aa" stroke-opacity="0.08" stroke-width="1" />
+    </pattern>
+    <radialGradient id="top-glow" cx="50%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#e4e4e7" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#121214" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="metal-sheen" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fafafa" />
+      <stop offset="50%" stop-color="#e4e4e7" />
+      <stop offset="100%" stop-color="#a1a1aa" />
+    </linearGradient>
+    <linearGradient id="sl-light" x1="12" y1="8" x2="88" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fafafa" />
+      <stop offset="45%" stop-color="#e4e4e7" />
+      <stop offset="100%" stop-color="#a1a1aa" />
+    </linearGradient>
+    <linearGradient id="sl-shade" x1="88" y1="12" x2="14" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e4e4e7" />
+      <stop offset="100%" stop-color="#71717a" />
+    </linearGradient>
+    <linearGradient id="vault-stroke" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fafafa" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#71717a" stop-opacity="0.15" />
+    </linearGradient>
+  </defs>
+
+  <!-- Fundo Obsidian Industrial -->
+  <rect width="1200" height="630" fill="#121214" />
+  <rect width="1200" height="630" fill="url(#bp-grid)" />
+  <rect width="1200" height="630" fill="url(#top-glow)" />
+
+  <!-- Moldura Técnica Externa -->
+  <rect x="28" y="28" width="1144" height="574" rx="6" fill="none" stroke="#71717a" stroke-opacity="0.32" stroke-width="1" />
+  <path d="M28 52V28H52M1148 28H1172V52M28 578V602H52M1148 602H1172V578" stroke="#a1a1aa" stroke-width="2" />
+
+  <!-- Cabeçalho Sens Labs -->
+  <g transform="translate(72 68)">
+    <rect x="0" y="0" width="44" height="44" rx="4" fill="#18181b" stroke="#71717a" stroke-opacity="0.5" />
+    <g transform="translate(8 8) scale(0.28)">
+      <path
+        fill-rule="evenodd"
+        clip-rule="evenodd"
+        d="M49 8L13 28.8V45.4L44.2 63.4V74.8L13 56.8V71.2L50 92.6L87 71.2V42.8L76.6 48.8V65.2L55.8 77.2V68.6L49 72.5V60.2L23.4 45.4V34.8L41.8 24.2V45.4L49 49.5V8ZM25.2 35.8L34.6 41.2V30.4L25.2 35.8Z"
+        fill="url(#sl-light)"
+      />
+      <path d="M55.8 11.9L66.2 17.9V62.4L55.8 68.4V11.9Z" fill="url(#sl-shade)" />
+    </g>
+    <text x="60" y="20" fill="#fafafa" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" letter-spacing="2.5">SENS LABS</text>
+    <text x="60" y="38" fill="#a1a1aa" font-family="monospace" font-size="12" letter-spacing="1.8">DOC-04 // MULTI-TENANT B2B ONBOARDING</text>
+  </g>
+
+  <!-- Tag de Status Operacional -->
+  <g transform="translate(72 150)">
+    <rect x="0" y="0" width="390" height="30" rx="2" fill="#18181b" stroke="#71717a" stroke-opacity="0.45" />
+    <rect x="12" y="11" width="8" height="8" rx="1" fill="#10b981" />
+    <text x="30" y="19" fill="#e4e4e7" font-family="monospace" font-size="12" font-weight="600" letter-spacing="1.4">PORTAL ZERO-COBRANCA • PRE-VALIDACAO</text>
+  </g>
+
+  <!-- Título e Proposta de Valor -->
+  <text x="72" y="246" fill="url(#metal-sheen)" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="700" letter-spacing="-1.5">DocCerto</text>
+  <text x="72" y="294" fill="#e4e4e7" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="500">Coleta Guiada de Documentos</text>
+  <text x="72" y="328" fill="#a1a1aa" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="500">&amp; Validacao Instantanea por IA</text>
+
+  <text x="72" y="384" fill="#a1a1aa" font-family="system-ui, -apple-system, sans-serif" font-size="16">Chega de cobrar CNH borrada e PDF com senha no WhatsApp.</text>
+  <text x="72" y="408" fill="#a1a1aa" font-family="system-ui, -apple-system, sans-serif" font-size="16">Dossies padronizados, auditados com SHA-256 e prontos em .ZIP.</text>
+
+  <!-- Badges Técnicos Inferiores -->
+  <g transform="translate(72 458)">
+    <rect x="0" y="0" width="178" height="40" rx="4" fill="#18181b" stroke="#71717a" stroke-opacity="0.45" />
+    <text x="16" y="25" fill="#fafafa" font-family="monospace" font-size="13" font-weight="600">TENANT ISOLADO</text>
+
+    <rect x="192" y="0" width="174" height="40" rx="4" fill="#18181b" stroke="#71717a" stroke-opacity="0.45" />
+    <text x="208" y="25" fill="#10b981" font-family="monospace" font-size="13" font-weight="600">LAPLACIANO + PDF</text>
+
+    <rect x="380" y="0" width="144" height="40" rx="4" fill="#18181b" stroke="#71717a" stroke-opacity="0.45" />
+    <text x="396" y="25" fill="#e4e4e7" font-family="monospace" font-size="13" font-weight="600">EXPURGO LGPD</text>
+  </g>
+
+  <text x="72" y="556" fill="#71717a" font-family="monospace" font-size="13" letter-spacing="1.2">doccerto.senslabs.com.br</text>
+
+  <!-- Ilustração Direita: Organização em Pastas + Cadeados de Segurança -->
+  <g transform="translate(658 84)">
+    <!-- Painel Cofre -->
+    <rect x="0" y="0" width="468" height="462" rx="6" fill="#18181b" stroke="url(#vault-stroke)" stroke-width="1.5" />
+    <line x1="0" y1="46" x2="468" y2="46" stroke="#71717a" stroke-opacity="0.3" />
+    <circle cx="22" cy="23" r="4" fill="#71717a" />
+    <circle cx="38" cy="23" r="4" fill="#71717a" />
+    <text x="56" y="27" fill="#a1a1aa" font-family="monospace" font-size="11" letter-spacing="1.2">COFRE_TENANT_01 // DOSSIE_ADMISSAO.ZIP</text>
+
+    <!-- Pasta Padronizada 01 -->
+    <g transform="translate(26 70)">
+      <path d="M0 6C0 2.686 2.686 0 6 0H116L132 14H410C413.314 14 416 16.686 416 20V84C416 87.314 413.314 90 410 90H6C2.686 90 0 87.314 0 84V6Z" fill="#1e1e22" stroke="#71717a" stroke-opacity="0.45" />
+      <rect x="16" y="30" width="38" height="44" rx="3" fill="#121214" stroke="#10b981" stroke-opacity="0.6" />
+      <path d="M26 52L32 58L44 44" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="68" y="48" fill="#fafafa" font-family="monospace" font-size="13" font-weight="700">01_DOC_IDENTIDADE_CNH.jpg</text>
+      <text x="68" y="68" fill="#10b981" font-family="monospace" font-size="11">NITIDEZ 412 • TITULAR VALIDADO</text>
+      <!-- Mini Cadeado -->
+      <rect x="372" y="38" width="24" height="20" rx="2" fill="#121214" stroke="#10b981" stroke-opacity="0.7" />
+      <path d="M378 38V33C378 29.686 380.686 27 384 27C387.314 27 390 29.686 390 33V38" stroke="#10b981" stroke-width="2" />
+      <circle cx="384" cy="48" r="2.5" fill="#10b981" />
+    </g>
+
+    <!-- Pasta Padronizada 02 -->
+    <g transform="translate(26 178)">
+      <path d="M0 6C0 2.686 2.686 0 6 0H116L132 14H410C413.314 14 416 16.686 416 20V84C416 87.314 413.314 90 410 90H6C2.686 90 0 87.314 0 84V6Z" fill="#1e1e22" stroke="#71717a" stroke-opacity="0.45" />
+      <rect x="16" y="30" width="38" height="44" rx="3" fill="#121214" stroke="#10b981" stroke-opacity="0.6" />
+      <path d="M26 52L32 58L44 44" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="68" y="48" fill="#fafafa" font-family="monospace" font-size="13" font-weight="700">02_COMP_ENDERECO.pdf</text>
+      <text x="68" y="68" fill="#a1a1aa" font-family="monospace" font-size="11">SEM SENHA • RECENCIA &lt;= 90 DIAS</text>
+      <!-- Mini Cadeado -->
+      <rect x="372" y="38" width="24" height="20" rx="2" fill="#121214" stroke="#a1a1aa" stroke-opacity="0.6" />
+      <path d="M378 38V33C378 29.686 380.686 27 384 27C387.314 27 390 29.686 390 33V38" stroke="#a1a1aa" stroke-width="2" />
+      <circle cx="384" cy="48" r="2.5" fill="#e4e4e7" />
+    </g>
+
+    <!-- Card de Bloqueio Automático de CNH Borrada -->
+    <g transform="translate(26 286)">
+      <rect x="0" y="0" width="416" height="68" rx="4" fill="#2a1215" stroke="#f43f5e" stroke-opacity="0.65" />
+      <rect x="14" y="16" width="36" height="36" rx="3" fill="#4c0519" stroke="#fb7185" stroke-opacity="0.5" />
+      <path d="M25 27L39 41M39 27L25 41" stroke="#fda4af" stroke-width="2.5" stroke-linecap="round" />
+      <text x="64" y="30" fill="#ffe4e6" font-family="monospace" font-size="12" font-weight="700">BLOQUEIO INSTANTANEO // IMAGE_BLURRY</text>
+      <text x="64" y="50" fill="#fda4af" font-family="monospace" font-size="11">CNH borrada barrada em 142ms • +8 min poupados</text>
+    </g>
+
+    <!-- Selo Central de Cadeado SHA-256 + Certificado -->
+    <g transform="translate(26 374)">
+      <rect x="0" y="0" width="416" height="64" rx="4" fill="#121214" stroke="#e4e4e7" stroke-opacity="0.28" />
+      <!-- Cadeado Principal -->
+      <g transform="translate(18 11)">
+        <rect x="0" y="16" width="32" height="24" rx="3" fill="#fafafa" />
+        <path d="M7 16V11C7 6.029 11.029 2 16 2C20.971 2 25 6.029 25 11V16" stroke="#fafafa" stroke-width="3" />
+        <circle cx="16" cy="27" r="3" fill="#121214" />
+      </g>
+      <text x="66" y="27" fill="#fafafa" font-family="monospace" font-size="12" font-weight="700">00_CERTIFICADO_CONFORMIDADE.pdf</text>
+      <text x="66" y="47" fill="#a1a1aa" font-family="monospace" font-size="11">SHA-256: 8f3a9c2e1b...d941 • PRONTO P/ FOLHA</text>
+    </g>
+  </g>
+</svg>

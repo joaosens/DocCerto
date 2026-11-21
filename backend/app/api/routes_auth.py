@@ -2,27 +2,65 @@
 
 from __future__ import annotations
 
+import re
+import secrets
+
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 from sqlmodel import Session, select
 
 from app.config import get_settings
 from app.db import get_session
-from app.models.entities import AnalystUser, Tenant
+from app.models.entities import AnalystUser, PlaybookTemplate, RequirementRule, Tenant
 from app.modules.auth.security import (
     create_access_token,
     get_current_analyst,
+    hash_password,
     verify_password,
 )
+from app.modules.pdf_inspector.br_validators import strip_accents_upper, validate_tax_id
 from app.schemas.api import (
     AnalystUserRead,
     AuthMeResponse,
     AuthTokenResponse,
     DemoLoginRequest,
     LoginRequest,
+    SignupRequest,
     TenantRead,
 )
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
+
+
+def _slugify_company(name: str) -> str:
+    ascii_name = strip_accents_upper(name).lower()
+    slug = re.sub(r"[^a-z0-9]+", "-", ascii_name).strip("-")
+    return (slug[:80] or "tenant").strip("-")
+
+
+def _default_template_for_sector(sector: str) -> tuple[str, str, str]:
+    catalog = {
+        "RH_ADMISSAO": (
+            "admissao-clt-zero-papel",
+            "Admissão CLT Zero-Papel",
+            "Coleta guiada para admissão de colaboradores com bloqueio automático de CNH/RG borrados e comprovantes vencidos.",
+        ),
+        "CONTABIL": (
+            "abertura-alteracao-cnpj",
+            "Onboarding Contábil & Societário",
+            "Recebimento pré-validado de documentos dos sócios, comprovante de endereço e certidões fiscais.",
+        ),
+        "IMOBILIARIO": (
+            "locacao-imobiliaria-express",
+            "Locação Imobiliária Express",
+            "Checklist determinístico de aprovação cadastral com conferência de CPF, nitidez de documento e recência de fatura.",
+        ),
+        "DESPACHANTE": (
+            "regularizacao-documental-express",
+            "Regularização Documental Express",
+            "Fluxo guiado para CNH, comprovante de residência e certidões sem idas e vindas no WhatsApp.",
+        ),
+    }
+    return catalog.get(sector, catalog["RH_ADMISSAO"])
 
 
 def _to_user_read(user: AnalystUser) -> AnalystUserRead:
@@ -84,6 +122,120 @@ def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Escritório (tenant) não encontrado para este usuário.",
         )
+
+    return _issue_token_response(user, tenant)
+
+
+@router.post("/signup", response_model=AuthTokenResponse, status_code=status.HTTP_201_CREATED)
+def signup(
+    payload: SignupRequest,
+    session: Session = Depends(get_session),
+) -> AuthTokenResponse:
+    valid_tax, tax_digits, tax_type = validate_tax_id(payload.cnpj)
+    if not valid_tax or tax_type != "CNPJ":
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="CNPJ inválido no dígito verificador Módulo-11. Informe um CNPJ corporativo válido com 14 dígitos.",
+        )
+
+    email_norm = payload.email.strip().lower()
+    existing_user = session.exec(select(AnalystUser).where(AnalystUser.email == email_norm)).first()
+    if existing_user is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Já existe uma conta cadastrada com este e-mail corporativo.",
+        )
+
+    base_slug = _slugify_company(payload.company_name)
+    slug = base_slug
+    if session.exec(select(Tenant).where(Tenant.slug == slug)).first() is not None:
+        slug = f"{base_slug}-{secrets.token_hex(3)}"
+
+    tenant = Tenant(
+        slug=slug,
+        name=payload.company_name.strip(),
+        cnpj=tax_digits,
+        lgpd_retention_days=30,
+        lgpd_auto_purge=True,
+    )
+    session.add(tenant)
+    session.commit()
+    session.refresh(tenant)
+
+    user = AnalystUser(
+        tenant_id=tenant.id or 0,
+        email=email_norm,
+        full_name=payload.full_name.strip(),
+        password_hash=hash_password(payload.password),
+        role="ADMIN",
+        is_active=True,
+    )
+    session.add(user)
+
+    tpl_slug, tpl_name, tpl_desc = _default_template_for_sector(payload.sector)
+    template = PlaybookTemplate(
+        tenant_id=tenant.id or 0,
+        slug=tpl_slug,
+        name=tpl_name,
+        sector=payload.sector,
+        description=tpl_desc,
+        is_active=True,
+    )
+    session.add(template)
+    session.commit()
+    session.refresh(user)
+    session.refresh(template)
+
+    default_rules = [
+        RequirementRule(
+            template_id=template.id or 0,
+            code="DOC_IDENTIDADE",
+            title="CNH ou RG com Foto (Frente e Verso)",
+            instructions="Envie uma foto nítida e bem iluminada da CNH aberta ou RG, sem reflexo no plástico.",
+            sort_order=1,
+            allowed_formats="IMAGE_ONLY",
+            min_pages=1,
+            max_pages=2,
+            min_sharpness_score=85,
+            must_match_target_tax_id=False,
+            required_keywords_csv=None,
+            max_age_days=None,
+            allow_scanned_pdf_assisted_review=False,
+        ),
+        RequirementRule(
+            template_id=template.id or 0,
+            code="COMP_ENDERECO",
+            title="Comprovante de Residência Atualizado",
+            instructions="Envie o PDF digital da conta de luz, água ou internet emitida nos últimos 90 dias em nome do titular.",
+            sort_order=2,
+            allowed_formats="PDF_ONLY",
+            min_pages=1,
+            max_pages=5,
+            min_sharpness_score=85,
+            must_match_target_tax_id=True,
+            required_keywords_csv="ENERGIA|AGUA|INTERNET|CONTA|FATURA|VENCIMENTO",
+            max_age_days=90,
+            allow_scanned_pdf_assisted_review=True,
+        ),
+        RequirementRule(
+            template_id=template.id or 0,
+            code="CND_FEDERAL",
+            title="Certidão ou Comprovante Cadastral",
+            instructions="Envie o PDF sem senha contendo o CPF/CNPJ do titular.",
+            sort_order=3,
+            allowed_formats="PDF_ONLY",
+            min_pages=1,
+            max_pages=10,
+            min_sharpness_score=85,
+            must_match_target_tax_id=True,
+            required_keywords_csv="CERTIDAO|NEGATIVA|RECEITA|CADASTRAL|REGULARIDADE",
+            max_age_days=180,
+            allow_scanned_pdf_assisted_review=True,
+        ),
+    ]
+    for rule in default_rules:
+        session.add(rule)
+    session.commit()
 
     return _issue_token_response(user, tenant)
 

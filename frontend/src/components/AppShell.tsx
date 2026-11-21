@@ -9,32 +9,68 @@ import {
 } from "@/components/DashboardLayout";
 import { clearStoredAuth, getStoredAuth, type AuthSession } from "@/lib/api";
 
+export const VIEW_MODE_EVENT = "doccerto-view-mode";
+
+export function setLandingPreviewMode(enabled: boolean): void {
+  if (typeof window === "undefined") return;
+  if (enabled) {
+    window.sessionStorage.setItem("doccerto_view_mode", "landing");
+  } else {
+    window.sessionStorage.removeItem("doccerto_view_mode");
+  }
+  window.dispatchEvent(new Event(VIEW_MODE_EVENT));
+}
+
+export function getLandingPreviewMode(): boolean {
+  if (typeof window === "undefined") return false;
+  const qs = new URLSearchParams(window.location.search);
+  if (qs.get("view") === "landing") return true;
+  return window.sessionStorage.getItem("doccerto_view_mode") === "landing";
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const isBypassedRoute =
-    pathname?.startsWith("/c/") || pathname?.startsWith("/login");
+    pathname?.startsWith("/c/") ||
+    pathname?.startsWith("/login") ||
+    pathname?.startsWith("/signup");
+  const isHomeRoute = pathname === "/";
 
   const [auth, setAuth] = useState<AuthSession | null>(null);
   const [checkedAuth, setCheckedAuth] = useState(false);
+  const [landingPreview, setLandingPreview] = useState(false);
 
   useEffect(() => {
-    if (isBypassedRoute) {
+    const syncState = () => {
+      const stored = getStoredAuth();
+      setAuth(stored);
+      setLandingPreview(getLandingPreviewMode());
       setCheckedAuth(true);
-      return;
-    }
-    const stored = getStoredAuth();
-    if (!stored) {
-      setAuth(null);
-      setCheckedAuth(true);
-      router.replace("/login");
-      return;
-    }
-    setAuth(stored);
-    setCheckedAuth(true);
-  }, [isBypassedRoute, pathname, router]);
+
+      if (!isBypassedRoute && !isHomeRoute && !stored) {
+        router.replace("/login");
+      }
+    };
+
+    syncState();
+    window.addEventListener("doccerto-auth-changed", syncState);
+    window.addEventListener(VIEW_MODE_EVENT, syncState);
+    window.addEventListener("storage", syncState);
+    return () => {
+      window.removeEventListener("doccerto-auth-changed", syncState);
+      window.removeEventListener(VIEW_MODE_EVENT, syncState);
+      window.removeEventListener("storage", syncState);
+    };
+  }, [isBypassedRoute, isHomeRoute, pathname, router]);
 
   if (isBypassedRoute) {
+    return <div className="min-h-screen">{children}</div>;
+  }
+
+  // Rota "/" exibe Landing Page B2B SSR para visitantes não autenticados
+  // ou quando o analista escolhe visualizar a vitrine / simulador.
+  if (isHomeRoute && (!checkedAuth || !auth || landingPreview)) {
     return <div className="min-h-screen">{children}</div>;
   }
 
@@ -47,6 +83,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const handleLogout = () => {
+    setLandingPreviewMode(false);
     clearStoredAuth();
     setAuth(null);
     router.replace("/login");

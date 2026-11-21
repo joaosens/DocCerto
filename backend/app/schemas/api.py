@@ -39,6 +39,15 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=160)
 
 
+class SignupRequest(BaseModel):
+    company_name: str = Field(min_length=2, max_length=160)
+    cnpj: str = Field(min_length=11, max_length=20)
+    sector: TemplateSector = "RH_ADMISSAO"
+    full_name: str = Field(min_length=2, max_length=160)
+    email: str = Field(min_length=3, max_length=160)
+    password: str = Field(min_length=6, max_length=160)
+
+
 class DemoLoginRequest(BaseModel):
     tenant_slug: str = Field(default="exata-contabil", max_length=120)
 

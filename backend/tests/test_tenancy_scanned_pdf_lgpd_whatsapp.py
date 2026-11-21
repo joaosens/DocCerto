@@ -398,3 +398,46 @@ def test_legacy_sqlite_schema_upgrades_cleanly(tmp_path: Path) -> None:
         res = run_seed(session, storage_dir=tmp_path / "st", sample_dir=SAMPLE_DOCS_DIR)
         assert res["seeded"] is True
         assert res["tenants_count"] == 2
+
+
+def test_signup_creates_isolated_tenant_and_default_template(app_ctx) -> None:
+    client, _engine, _storage = app_ctx
+
+    bad_cnpj = client.post(
+        "/api/auth/signup",
+        json={
+            "company_name": "Empresa Teste Inválida",
+            "cnpj": "11.111.111/1111-11",
+            "sector": "RH_ADMISSAO",
+            "full_name": "Carla Analista",
+            "email": "carla@invalida.com.br",
+            "password": "segredo123",
+        },
+    )
+    assert bad_cnpj.status_code == 422
+
+    ok_signup = client.post(
+        "/api/auth/signup",
+        json={
+            "company_name": "Atlas Recursos Humanos LTDA",
+            "cnpj": "11.222.333/0001-81",
+            "sector": "RH_ADMISSAO",
+            "full_name": "Carla Oliveira",
+            "email": "carla@atlasrh.com.br",
+            "password": "segredo123",
+        },
+    )
+    assert ok_signup.status_code == 201
+    data = ok_signup.json()
+    assert data["tenant"]["name"] == "Atlas Recursos Humanos LTDA"
+    assert data["tenant"]["slug"] == "atlas-recursos-humanos-ltda"
+    assert data["user"]["email"] == "carla@atlasrh.com.br"
+    headers = {"Authorization": f"Bearer {data['access_token']}"}
+
+    templates = client.get("/api/templates", headers=headers).json()
+    assert len(templates) == 1
+    assert templates[0]["slug"] == "admissao-clt-zero-papel"
+    assert len(templates[0]["rules"]) == 3
+
+    reqs = client.get("/api/requests", headers=headers).json()["items"]
+    assert reqs == []

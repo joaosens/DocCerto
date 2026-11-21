@@ -243,16 +243,6 @@ export interface UploadRejectedResult {
   metrics: Record<string, unknown>;
 }
 
-export interface SampleDocInfo {
-  filename: string;
-  label: string;
-  description: string;
-  kind: "VALID" | "INVALID";
-  expected_outcome: string;
-  recommended_rule_code: string | null;
-  size_bytes: number;
-}
-
 export function getStoredAuth(): AuthSession | null {
   if (typeof window === "undefined") return null;
   try {
@@ -271,11 +261,13 @@ export function getStoredAuth(): AuthSession | null {
 export function setStoredAuth(auth: AuthSession): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(auth));
+  window.dispatchEvent(new Event("doccerto-auth-changed"));
 }
 
 export function clearStoredAuth(): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  window.dispatchEvent(new Event("doccerto-auth-changed"));
 }
 
 export function getAccessToken(): string | null {
@@ -287,7 +279,9 @@ async function handleJson<T>(resp: Response, redirectOn401 = false): Promise<T> 
     clearStoredAuth();
     if (
       typeof window !== "undefined" &&
+      window.location.pathname !== "/" &&
       !window.location.pathname.startsWith("/login") &&
+      !window.location.pathname.startsWith("/signup") &&
       !window.location.pathname.startsWith("/c/")
     ) {
       window.location.href = "/login";
@@ -332,11 +326,20 @@ export async function loginWithPassword(
   return auth;
 }
 
-export async function demoLogin(tenantSlug = "exata-contabil"): Promise<AuthSession> {
-  const resp = await fetch(`${API_BASE_URL}/api/auth/demo-login`, {
+export interface SignupInput {
+  company_name: string;
+  cnpj: string;
+  sector: TemplateSector;
+  full_name: string;
+  email: string;
+  password: string;
+}
+
+export async function signupTenantAccount(payload: SignupInput): Promise<AuthSession> {
+  const resp = await fetch(`${API_BASE_URL}/api/auth/signup`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ tenant_slug: tenantSlug }),
+    body: JSON.stringify(payload),
   });
   const auth = await handleJson<AuthSession>(resp, false);
   setStoredAuth(auth);
@@ -522,29 +525,4 @@ export async function recordClientBlock(
     }
   );
   return handleJson<{ recorded: boolean; blocked_attempts_count: number }>(resp, false);
-}
-
-export async function fetchSampleDocs(): Promise<SampleDocInfo[]> {
-  const resp = await fetch(`${API_BASE_URL}/api/public/samples`, { cache: "no-store" });
-  return handleJson<SampleDocInfo[]>(resp, false);
-}
-
-export async function fetchSampleAsFile(
-  filename: string,
-  publicToken?: string,
-  ruleId?: number
-): Promise<File> {
-  const params = new URLSearchParams();
-  if (publicToken) params.set("public_token", publicToken);
-  if (ruleId) params.set("rule_id", String(ruleId));
-  const query = params.toString() ? `?${params.toString()}` : "";
-  const resp = await fetch(
-    `${API_BASE_URL}/api/public/samples/${encodeURIComponent(filename)}${query}`
-  );
-  if (!resp.ok) {
-    throw new Error(`Não foi possível carregar o arquivo de demonstração (${filename}).`);
-  }
-  const blob = await resp.blob();
-  const mime = filename.endsWith(".pdf") ? "application/pdf" : "image/jpeg";
-  return new File([blob], filename, { type: mime });
 }

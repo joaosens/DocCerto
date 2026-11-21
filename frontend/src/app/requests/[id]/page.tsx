@@ -411,7 +411,7 @@ export default function RequestDetailPage() {
                       </span>
                       <StatusBadge status={item.status} />
                       {isPurged && (
-                        <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                        <span className="rounded-sm border border-zinc-300 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
                           Expurgado LGPD
                         </span>
                       )}
@@ -422,7 +422,7 @@ export default function RequestDetailPage() {
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 tabular-nums">
                           <span
                             className={`inline-flex items-center gap-1 font-medium ${
-                              isAssisted ? "text-indigo-700" : "text-emerald-700"
+                              isAssisted ? "text-slate-800" : "text-emerald-700"
                             }`}
                           >
                             {isAssisted ? (
@@ -436,34 +436,34 @@ export default function RequestDetailPage() {
                           <span>· {formatBytes(item.size_bytes)}</span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-700 tabular-nums">
+                        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-medium text-slate-700 tabular-nums">
                           {item.sharpness_score !== null && (
-                            <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-800">
+                            <span className="rounded-sm border border-emerald-300/80 bg-emerald-50/75 px-2 py-0.5 text-emerald-800">
                               Nitidez: {item.sharpness_score} (Ótima)
                             </span>
                           )}
                           {item.brightness_score !== null && (
-                            <span className="rounded bg-slate-100 px-2 py-0.5">
+                            <span className="rounded-sm border border-zinc-200 bg-zinc-100 px-2 py-0.5">
                               Luz: {item.brightness_score}/255
                             </span>
                           )}
                           {item.page_count > 0 && (
-                            <span className="rounded bg-slate-100 px-2 py-0.5">
+                            <span className="rounded-sm border border-zinc-200 bg-zinc-100 px-2 py-0.5">
                               {item.page_count} página(s)
                             </span>
                           )}
                           {item.detected_tax_id && (
-                            <span className="rounded bg-indigo-50 px-2 py-0.5 text-indigo-700">
+                            <span className="rounded-sm border border-zinc-300 bg-zinc-100 px-2 py-0.5 text-slate-800">
                               CPF/CNPJ Conferido
                             </span>
                           )}
                           {item.detected_doc_date && (
-                            <span className="rounded bg-sky-50 px-2 py-0.5 text-sky-700">
+                            <span className="rounded-sm border border-slate-300 bg-slate-100 px-2 py-0.5 text-slate-800">
                               Data detectada: {item.detected_doc_date}
                             </span>
                           )}
                           {item.file_sha256 && (
-                            <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-slate-600">
+                            <span className="rounded-sm border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-slate-600">
                               SHA-256: {item.file_sha256.slice(0, 14)}...
                             </span>
                           )}
