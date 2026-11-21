@@ -61,40 +61,40 @@ export function TestSamplePicker({
   };
 
   return (
-    <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 shadow-sm">
+    <div className="rounded-md border border-zinc-300 bg-zinc-100/75 shadow-xs">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
+          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-obsidian text-ice">
             <Beaker className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-900">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wide text-slate-900">
               Modo Demonstração: Testar Validador com 1 Clique
             </p>
-            <p className="text-xs text-indigo-700">
+            <p className="text-xs text-slate-600">
               Injeta arquivos reais (borrado, escuro, com senha, vencido, outro CPF, PDF escaneado e válidos) direto nos slots abaixo
             </p>
           </div>
         </div>
         {open ? (
-          <ChevronUp className="h-4 w-4 text-indigo-700" />
+          <ChevronUp className="h-4 w-4 text-slate-700" />
         ) : (
-          <ChevronDown className="h-4 w-4 text-indigo-700" />
+          <ChevronDown className="h-4 w-4 text-slate-700" />
         )}
       </button>
 
       {open && (
-        <div className="border-t border-indigo-200/70 px-4 py-3">
-          <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-indigo-900">
+        <div className="border-t border-zinc-200 px-4 py-3">
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-slate-700">
             <span className="font-medium">Slot alvo automático por tipo de arquivo, ou selecione manualmente:</span>
             <select
               value={selectedRuleId}
               onChange={(e) => setSelectedRuleId(Number(e.target.value))}
-              className="rounded-md border border-indigo-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
+              className="rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800"
             >
               {items.map((item) => (
                 <option key={item.rule.id} value={item.rule.id}>
@@ -115,23 +115,23 @@ export function TestSamplePicker({
                   type="button"
                   disabled={busyFilename !== null}
                   onClick={() => handleClick(sample)}
-                  className={`flex items-start gap-2.5 rounded-lg border p-2.5 text-left transition ${
+                  className={`flex items-start gap-2.5 rounded-md border p-2.5 text-left transition ${
                     isAssisted
-                      ? "border-indigo-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40"
+                      ? "border-slate-300 bg-white hover:border-slate-500 hover:bg-slate-50"
                       : isValid
-                        ? "border-emerald-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40"
-                        : "border-rose-200 bg-white hover:border-rose-400 hover:bg-rose-50/40"
+                        ? "border-emerald-300/80 bg-white hover:border-emerald-500 hover:bg-emerald-50/40"
+                        : "border-rose-300/80 bg-white hover:border-rose-400 hover:bg-rose-50/40"
                   } disabled:opacity-60`}
                 >
                   <div className="mt-0.5 shrink-0">
                     {isBusy ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+                      <Loader2 className="h-4 w-4 animate-spin text-slate-700" />
                     ) : isAssisted ? (
-                      <Eye className="h-4 w-4 text-indigo-600" />
+                      <Eye className="h-4 w-4 text-slate-700" />
                     ) : isValid ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      <CheckCircle2 className="h-4 w-4 text-emerald-700" />
                     ) : (
-                      <ShieldAlert className="h-4 w-4 text-rose-500" />
+                      <ShieldAlert className="h-4 w-4 text-rose-700" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -140,12 +140,12 @@ export function TestSamplePicker({
                         {sample.label}
                       </span>
                       <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                        className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
                           isAssisted
-                            ? "bg-indigo-100 text-indigo-700"
+                            ? "border-slate-300 bg-zinc-100 text-slate-800"
                             : isValid
-                              ? "bg-emerald-100 text-emerald-700"
-                              : "bg-rose-100 text-rose-700"
+                              ? "border-emerald-300/80 bg-emerald-50/75 text-emerald-800"
+                              : "border-rose-300/80 bg-rose-50/75 text-rose-800"
                         }`}
                       >
                         {isAssisted ? "REVISÃO" : sample.expected_outcome}

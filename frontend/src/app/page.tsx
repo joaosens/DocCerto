@@ -93,7 +93,7 @@ export default function DashboardPage() {
       {/* Cabeçalho */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
             Central de Coleta & Homologação
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -105,14 +105,14 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => void loadData()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-2xs hover:bg-zinc-100"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             Atualizar
           </button>
           <Link
             href="/requests/new"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-md bg-obsidian px-4 py-2 text-sm font-semibold text-ice shadow-2xs hover:bg-graphite"
           >
             <Plus className="h-4 w-4" />
             Gerar Novo Link
@@ -122,29 +122,29 @@ export default function DashboardPage() {
 
       {/* 4 KPIs de Alto Impacto */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-sm">
+        <div className="rounded-md border border-emerald-300/80 bg-emerald-50/60 p-5 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
               Dossiês Prontos p/ Baixar
             </span>
-            <FolderCheck className="h-5 w-5 text-emerald-600" />
+            <FolderCheck className="h-4 w-4 text-emerald-700" />
           </div>
-          <p className="mt-3 text-3xl font-bold text-emerald-950 tabular-nums">
+          <p className="mt-3 font-mono text-3xl font-bold text-emerald-950 tabular-nums">
             {kpis.ready_for_review_count}
           </p>
-          <p className="mt-1 text-xs text-emerald-700">
+          <p className="mt-1 text-xs text-emerald-800/80">
             100% conformidade pré-validada
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-md border border-zinc-200 bg-white p-5 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Coletas em Andamento
             </span>
-            <Clock className="h-5 w-5 text-amber-500" />
+            <Clock className="h-4 w-4 text-amber-600" />
           </div>
-          <p className="mt-3 text-3xl font-bold text-slate-900 tabular-nums">
+          <p className="mt-3 font-mono text-3xl font-bold text-slate-900 tabular-nums">
             {kpis.pending_client_count + (kpis.pending_assisted_review_count || 0)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
@@ -154,29 +154,29 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5 shadow-sm">
+        <div className="rounded-md border border-zinc-300 bg-zinc-100/80 p-5 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-indigo-800">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-700">
               Envios Ruins Barrados Sozinhos
             </span>
-            <ShieldCheck className="h-5 w-5 text-indigo-600" />
+            <ShieldCheck className="h-4 w-4 text-slate-700" />
           </div>
-          <p className="mt-3 text-3xl font-bold text-indigo-950 tabular-nums">
+          <p className="mt-3 font-mono text-3xl font-bold text-slate-900 tabular-nums">
             {kpis.total_blocked_attempts}
           </p>
-          <p className="mt-1 text-xs text-indigo-700">
+          <p className="mt-1 text-xs text-slate-600">
             Cobranças no WhatsApp evitadas
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-md border border-zinc-200 bg-white p-5 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Tempo de Analista Poupado
             </span>
-            <Timer className="h-5 w-5 text-slate-600" />
+            <Timer className="h-4 w-4 text-slate-600" />
           </div>
-          <p className="mt-3 text-3xl font-bold text-slate-900 tabular-nums">
+          <p className="mt-3 font-mono text-3xl font-bold text-slate-900 tabular-nums">
             {formatSavedHours(kpis.saved_minutes_estimate)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
@@ -186,9 +186,9 @@ export default function DashboardPage() {
       </div>
 
       {/* Filtros & Tabela de Solicitações */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-          <h2 className="text-sm font-semibold text-slate-900">
+      <div className="overflow-hidden rounded-md border border-zinc-200 bg-white shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-100/60 px-5 py-3.5">
+          <h2 className="font-display text-sm font-semibold text-slate-900">
             Solicitações de Onboarding
           </h2>
           <div className="flex flex-wrap gap-1.5">
@@ -203,10 +203,10 @@ export default function DashboardPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition ${
                   statusFilter === tab.id
-                    ? "bg-slate-900 text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "border-obsidian bg-obsidian text-ice"
+                    : "border-zinc-300 bg-white text-slate-600 hover:bg-zinc-100"
                 }`}
               >
                 {tab.label}
@@ -216,14 +216,14 @@ export default function DashboardPage() {
         </div>
 
         {error && (
-          <div className="border-b border-rose-200 bg-rose-50 px-5 py-3 text-sm text-rose-700">
+          <div className="border-b border-rose-300/80 bg-rose-50/75 px-5 py-3 text-sm text-rose-800">
             {error} — verifique se a API FastAPI está rodando em <code className="font-mono">localhost:8000</code>.
           </div>
         )}
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <table className="min-w-full divide-y divide-zinc-200 text-left text-sm">
+            <thead className="bg-zinc-100/90 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               <tr>
                 <th className="px-5 py-3.5">Protocolo & Cliente</th>
                 <th className="px-5 py-3.5">Checklist / Playbook</th>
@@ -254,17 +254,17 @@ export default function DashboardPage() {
                       : 0;
 
                   return (
-                    <tr key={req.id} className="hover:bg-slate-50/70">
+                    <tr key={req.id} className="hover:bg-slate-50/80">
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2">
                           <Link
                             href={`/requests/${req.id}`}
-                            className="font-mono text-xs font-bold text-indigo-700 hover:underline tabular-nums"
+                            className="font-mono text-xs font-bold text-slate-900 hover:underline tabular-nums"
                           >
                             {req.protocol_code}
                           </Link>
                           {req.files_purged_at && (
-                            <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                            <span className="inline-flex items-center gap-1 rounded-sm border border-zinc-300 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600">
                               <Trash2 className="h-2.5 w-2.5" />
                               LGPD Expurgado
                             </span>
@@ -272,11 +272,11 @@ export default function DashboardPage() {
                         </div>
                         <Link
                           href={`/requests/${req.id}`}
-                          className="mt-0.5 block font-semibold text-slate-900 hover:text-indigo-700"
+                          className="mt-0.5 block font-semibold text-slate-900 hover:text-slate-700"
                         >
                           {req.client_name}
                         </Link>
-                        <span className="text-xs text-slate-500 tabular-nums">
+                        <span className="font-mono text-xs text-slate-500 tabular-nums">
                           {req.target_tax_id_formatted}
                         </span>
                       </td>
@@ -290,16 +290,16 @@ export default function DashboardPage() {
 
                       <td className="px-5 py-4">
                         <div className="w-36">
-                          <div className="flex items-center justify-between text-xs font-medium text-slate-700 tabular-nums">
+                          <div className="flex items-center justify-between font-mono text-xs font-medium text-slate-700 tabular-nums">
                             <span>
-                              {req.validated_items_count}/{req.total_items_count} itens validados
+                              {req.validated_items_count}/{req.total_items_count} itens
                             </span>
                             <span>{pct}%</span>
                           </div>
-                          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
+                          <div className="mt-1.5 h-2 overflow-hidden rounded-sm bg-zinc-200">
                             <div
-                              className={`h-full rounded-full transition-all ${
-                                pct === 100 ? "bg-emerald-500" : "bg-indigo-600"
+                              className={`h-full rounded-sm transition-all ${
+                                pct === 100 ? "bg-emerald-600" : "bg-obsidian"
                               }`}
                               style={{ width: `${pct}%` }}
                             />
@@ -308,7 +308,7 @@ export default function DashboardPage() {
                       </td>
 
                       <td className="px-5 py-4">
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 tabular-nums">
+                        <span className="inline-flex items-center gap-1 rounded-sm border border-zinc-300 bg-zinc-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700 tabular-nums">
                           <ShieldCheck className="h-3.5 w-3.5" />
                           {req.blocked_attempts_count} barrado(s)
                         </span>
@@ -324,11 +324,11 @@ export default function DashboardPage() {
                             type="button"
                             onClick={() => void handleCopyLink(req)}
                             title="Copiar link do portal do cliente"
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                            className="inline-flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-zinc-100"
                           >
                             {copiedId === req.id ? (
                               <>
-                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
                                 Copiado
                               </>
                             ) : (
@@ -344,7 +344,7 @@ export default function DashboardPage() {
                             target="_blank"
                             rel="noreferrer"
                             title="Enviar link pré-formatado no WhatsApp"
-                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                            className="inline-flex items-center gap-1 rounded-md border border-emerald-300/80 bg-emerald-50/75 px-2.5 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100"
                           >
                             <MessageCircle className="h-3.5 w-3.5" />
                             WhatsApp
@@ -353,7 +353,7 @@ export default function DashboardPage() {
                           <Link
                             href={`/c/${req.public_token}`}
                             title="Abrir Portal do Cliente"
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                            className="inline-flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-zinc-100"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                             Portal
@@ -362,11 +362,11 @@ export default function DashboardPage() {
                           <a
                             href={getExportZipUrl(req.id)}
                             title="Baixar Pacote Renomeado + Certificado (.ZIP)"
-                            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-mono text-xs font-semibold ${
                               req.validated_items_count === req.total_items_count &&
                               req.total_items_count > 0
-                                ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                                : "border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                ? "bg-emerald-700 text-white hover:bg-emerald-800"
+                                : "border border-zinc-300 bg-zinc-100 text-slate-700 hover:bg-zinc-200"
                             }`}
                           >
                             <Download className="h-3.5 w-3.5" />

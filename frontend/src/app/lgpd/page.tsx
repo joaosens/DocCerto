@@ -91,7 +91,7 @@ export default function LgpdGovernancePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
             Governança LGPD & Expurgo Automático
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -103,7 +103,7 @@ export default function LgpdGovernancePage() {
           type="button"
           disabled={purging}
           onClick={() => void handlePurgeNow()}
-          className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-md border border-rose-300/80 bg-rose-50/75 px-4 py-2 text-sm font-semibold text-rose-800 shadow-2xs hover:bg-rose-100 disabled:opacity-60"
         >
           <Trash2 className="h-4 w-4" />
           {purging ? "Executando Expurgo..." : "Executar Expurgo Agora"}
@@ -111,28 +111,28 @@ export default function LgpdGovernancePage() {
       </div>
 
       {message && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+        <div className="flex items-center gap-2 rounded-md border border-emerald-300/80 bg-emerald-50/75 px-4 py-3 text-sm font-medium text-emerald-800">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
           {message}
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-md border border-rose-300/80 bg-rose-50/75 px-4 py-3 text-sm text-rose-800">
           {error}
         </div>
       )}
 
       {/* KPIs LGPD */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-md border border-zinc-200 bg-white p-5 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Arquivos Expurgados
             </span>
-            <ShieldCheck className="h-5 w-5 text-emerald-600" />
+            <ShieldCheck className="h-4 w-4 text-emerald-700" />
           </div>
-          <p className="mt-3 text-3xl font-bold text-slate-900 tabular-nums">
+          <p className="mt-3 font-mono text-3xl font-bold text-slate-900 tabular-nums">
             {policy?.total_purged_files ?? 0}
           </p>
           <p className="mt-1 text-xs text-slate-500">
@@ -140,29 +140,29 @@ export default function LgpdGovernancePage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-5 shadow-sm">
+        <div className="rounded-md border border-zinc-300 bg-zinc-100/80 p-5 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-indigo-800">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-700">
               Armazenamento Liberado
             </span>
-            <HardDrive className="h-5 w-5 text-indigo-600" />
+            <HardDrive className="h-4 w-4 text-slate-700" />
           </div>
-          <p className="mt-3 text-3xl font-bold text-indigo-950 tabular-nums">
+          <p className="mt-3 font-mono text-3xl font-bold text-slate-900 tabular-nums">
             {formatBytes(policy?.total_bytes_freed ?? 0)}
           </p>
-          <p className="mt-1 text-xs text-indigo-700">
+          <p className="mt-1 text-xs text-slate-600">
             Zero retenção desnecessária de dados pessoais
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-md border border-zinc-200 bg-white p-5 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Dossiês Ativos no Storage
             </span>
-            <Clock className="h-5 w-5 text-amber-500" />
+            <Clock className="h-4 w-4 text-amber-600" />
           </div>
-          <p className="mt-3 text-3xl font-bold text-slate-900 tabular-nums">
+          <p className="mt-3 font-mono text-3xl font-bold text-slate-900 tabular-nums">
             {policy?.active_requests_count ?? 0}
           </p>
           <p className="mt-1 text-xs text-slate-500">
@@ -174,10 +174,10 @@ export default function LgpdGovernancePage() {
       {/* Formulário de Política */}
       <form
         onSubmit={handleSavePolicy}
-        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5"
+        className="space-y-5 rounded-md border border-zinc-200 bg-white p-6 shadow-2xs"
       >
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-slate-900">
+        <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
+          <h2 className="font-display text-base font-bold text-slate-900">
             Política de Retenção do Escritório ({policy?.tenant_name || "Carregando..."})
           </h2>
           <button
@@ -192,7 +192,7 @@ export default function LgpdGovernancePage() {
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               Prazo de Retenção dos Binários (dias)
             </label>
             <input
@@ -202,7 +202,7 @@ export default function LgpdGovernancePage() {
               required
               value={retentionDays}
               onChange={(e) => setRetentionDays(Math.max(1, Number(e.target.value) || 30))}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-slate-900 focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-zinc-300 px-3.5 py-2 font-mono text-sm font-semibold text-slate-900 tabular-nums focus:border-obsidian focus:outline-none"
             />
             <p className="mt-1 text-xs text-slate-500">
               Após esse prazo desde a conclusão/criação do dossiê, os arquivos físicos ficam elegíveis ao expurgo.
@@ -210,12 +210,12 @@ export default function LgpdGovernancePage() {
           </div>
 
           <div className="flex items-center">
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 w-full">
+            <label className="flex w-full cursor-pointer items-start gap-3 rounded-md border border-zinc-200 bg-slate-50 p-4">
               <input
                 type="checkbox"
                 checked={autoPurge}
                 onChange={(e) => setAutoPurge(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-slate-300"
+                className="mt-1 h-4 w-4 rounded-sm border-zinc-300"
               />
               <div>
                 <span className="block text-sm font-semibold text-slate-900">
@@ -233,7 +233,7 @@ export default function LgpdGovernancePage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-md bg-obsidian px-5 py-2.5 text-sm font-semibold text-ice hover:bg-graphite disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
             {saving ? "Salvando Política..." : "Salvar Política LGPD"}
@@ -242,15 +242,15 @@ export default function LgpdGovernancePage() {
       </form>
 
       {/* Tabela de Auditoria LgpdPurgeLog */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-5 py-4">
-          <h2 className="text-sm font-semibold text-slate-900">
+      <div className="overflow-hidden rounded-md border border-zinc-200 bg-white shadow-2xs">
+        <div className="border-b border-zinc-200 bg-zinc-100/60 px-5 py-3.5">
+          <h2 className="font-display text-sm font-semibold text-slate-900">
             Trilha de Auditoria de Expurgos (Hashes SHA-256 Preservados)
           </h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 font-semibold uppercase tracking-wide text-slate-500">
+          <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
+            <thead className="bg-zinc-100/90 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               <tr>
                 <th className="px-5 py-3">Protocolo</th>
                 <th className="px-5 py-3">Arquivo Expurgado</th>
@@ -260,7 +260,7 @@ export default function LgpdGovernancePage() {
                 <th className="px-5 py-3">Data / Hora</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {!policy || policy.purge_logs.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-5 py-8 text-center text-sm text-slate-500">
@@ -270,7 +270,7 @@ export default function LgpdGovernancePage() {
               ) : (
                 policy.purge_logs.map((log) => (
                   <tr key={log.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 font-mono font-bold text-indigo-700 tabular-nums">
+                    <td className="px-5 py-3 font-mono font-bold text-slate-900 tabular-nums">
                       {log.protocol_code}
                     </td>
                     <td className="px-5 py-3 font-medium text-slate-800">
@@ -279,21 +279,21 @@ export default function LgpdGovernancePage() {
                     <td className="px-5 py-3 font-mono text-slate-600">
                       {log.preserved_sha256 ? `${log.preserved_sha256.slice(0, 20)}...` : "-"}
                     </td>
-                    <td className="px-5 py-3 text-slate-700 tabular-nums">
+                    <td className="px-5 py-3 font-mono text-slate-700 tabular-nums">
                       {formatBytes(log.bytes_freed)}
                     </td>
                     <td className="px-5 py-3">
                       <span
-                        className={`rounded px-2 py-0.5 text-[10px] font-semibold ${
+                        className={`rounded-sm border px-2 py-0.5 font-mono text-[10px] font-semibold ${
                           log.trigger_mode === "AUTO_POLICY"
-                            ? "bg-indigo-50 text-indigo-700"
-                            : "bg-amber-50 text-amber-800"
+                            ? "border-slate-300 bg-zinc-100 text-slate-800"
+                            : "border-amber-300/80 bg-amber-50/75 text-amber-800"
                         }`}
                       >
                         {log.trigger_mode}
                       </span>
                     </td>
-                    <td className="px-5 py-3 text-slate-500 tabular-nums">
+                    <td className="px-5 py-3 font-mono text-slate-500 tabular-nums">
                       {formatDateTimePtBr(log.purged_at)}
                     </td>
                   </tr>

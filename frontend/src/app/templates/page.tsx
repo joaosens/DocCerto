@@ -117,7 +117,7 @@ export default function TemplatesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
             Biblioteca de Templates & Regras Determinísticas
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -128,7 +128,7 @@ export default function TemplatesPage() {
         <button
           type="button"
           onClick={() => setShowEditor((prev) => !prev)}
-          className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+          className="inline-flex items-center gap-2 rounded-md bg-obsidian px-4 py-2 text-sm font-semibold text-ice hover:bg-graphite"
         >
           <Plus className="h-4 w-4" />
           {showEditor ? "Fechar Editor" : "Criar Novo Template"}
@@ -136,13 +136,13 @@ export default function TemplatesPage() {
       </div>
 
       {successMsg && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+        <div className="rounded-md border border-emerald-300/80 bg-emerald-50/75 px-4 py-3 text-sm font-medium text-emerald-800">
           {successMsg}
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-md border border-rose-300/80 bg-rose-50/75 px-4 py-3 text-sm text-rose-800">
           {error}
         </div>
       )}
@@ -150,15 +150,15 @@ export default function TemplatesPage() {
       {showEditor && (
         <form
           onSubmit={handleSaveTemplate}
-          className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+          className="space-y-5 rounded-md border border-zinc-200 bg-white p-6 shadow-2xs"
         >
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="font-display text-base font-bold text-slate-900">
             Novo Playbook de Documentos
           </h2>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                 Nome do Template
               </label>
               <input
@@ -168,18 +168,18 @@ export default function TemplatesPage() {
                 placeholder="Ex.: Renovação Cadastral PJ"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                className="mt-1.5 w-full rounded-md border border-zinc-300 px-3.5 py-2 text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                 Setor
               </label>
               <select
                 value={sector}
                 onChange={(e) => setSector(e.target.value as TemplateSector)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                className="mt-1.5 w-full rounded-md border border-zinc-300 bg-white px-3.5 py-2 text-sm"
               >
                 <option value="CONTABIL">Contábil</option>
                 <option value="IMOBILIARIO">Imobiliário</option>
@@ -190,7 +190,7 @@ export default function TemplatesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               Descrição do Checklist
             </label>
             <input
@@ -198,19 +198,19 @@ export default function TemplatesPage() {
               placeholder="Descreva quando o time deve usar este playbook..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              className="mt-1.5 w-full rounded-md border border-zinc-300 px-3.5 py-2 text-sm"
             />
           </div>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                 Documentos Exigidos ({rules.length})
               </span>
               <button
                 type="button"
                 onClick={() => setRules((prev) => [...prev, emptyRule(prev.length + 1)])}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                className="inline-flex items-center gap-1 rounded-md border border-zinc-300 bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-zinc-200"
               >
                 <PlusCircle className="h-3.5 w-3.5" />
                 Adicionar Documento
@@ -220,7 +220,7 @@ export default function TemplatesPage() {
             {rules.map((rule, idx) => (
               <div
                 key={idx}
-                className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                className="space-y-3 rounded-md border border-zinc-200 bg-slate-50 p-4"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-700">Item #{idx + 1}</span>
@@ -246,7 +246,7 @@ export default function TemplatesPage() {
                       required
                       value={rule.code}
                       onChange={(e) => updateRule(idx, { code: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs"
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -260,7 +260,7 @@ export default function TemplatesPage() {
                       placeholder="Ex.: Contrato Social Consolidado"
                       value={rule.title}
                       onChange={(e) => updateRule(idx, { title: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
                     />
                   </div>
                 </div>
@@ -276,7 +276,7 @@ export default function TemplatesPage() {
                     placeholder="Ex.: Envie o PDF completo sem senha..."
                     value={rule.instructions}
                     onChange={(e) => updateRule(idx, { instructions: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                    className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
                   />
                 </div>
 
@@ -290,7 +290,7 @@ export default function TemplatesPage() {
                       onChange={(e) =>
                         updateRule(idx, { allowed_formats: e.target.value as AllowedFormat })
                       }
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                     >
                       <option value="PDF_OR_IMAGE">PDF ou Imagem</option>
                       <option value="IMAGE_ONLY">Apenas Foto</option>
@@ -310,7 +310,7 @@ export default function TemplatesPage() {
                       onChange={(e) =>
                         updateRule(idx, { min_sharpness_score: Number(e.target.value) || 85 })
                       }
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums"
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums"
                     />
                   </div>
 
@@ -326,7 +326,7 @@ export default function TemplatesPage() {
                       onChange={(e) =>
                         updateRule(idx, { max_pages: Number(e.target.value) || 5 })
                       }
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums"
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums"
                     />
                   </div>
 
@@ -340,7 +340,7 @@ export default function TemplatesPage() {
                       placeholder="Opcional"
                       value={rule.max_age_days}
                       onChange={(e) => updateRule(idx, { max_age_days: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums"
+                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums"
                     />
                   </div>
 
@@ -383,7 +383,7 @@ export default function TemplatesPage() {
                     onChange={(e) =>
                       updateRule(idx, { required_keywords_csv: e.target.value })
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs"
+                    className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs"
                   />
                 </div>
               </div>
@@ -394,14 +394,14 @@ export default function TemplatesPage() {
             <button
               type="button"
               onClick={() => setShowEditor(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+              className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-zinc-100"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="rounded-md bg-obsidian px-5 py-2 text-sm font-semibold text-ice hover:bg-graphite disabled:opacity-60"
             >
               {saving ? "Salvando..." : "Salvar Template"}
             </button>
@@ -412,29 +412,29 @@ export default function TemplatesPage() {
       {/* Lista de Templates */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {loading && templates.length === 0 ? (
-          <div className="col-span-3 rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+          <div className="col-span-3 rounded-md border border-zinc-200 bg-white p-10 text-center text-sm text-slate-500">
             Carregando templates...
           </div>
         ) : (
           templates.map((tpl) => (
             <div
               key={tpl.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="flex flex-col justify-between rounded-md border border-zinc-200 bg-white p-5 shadow-2xs"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-zinc-100 text-slate-700">
                       <Layers className="h-4 w-4" />
                     </div>
                     <SectorBadge sector={tpl.sector} />
                   </div>
-                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
+                  <span className="rounded-sm border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600 tabular-nums">
                     {tpl.rules.length} regra(s)
                   </span>
                 </div>
 
-                <h3 className="mt-3 text-base font-bold text-slate-900">{tpl.name}</h3>
+                <h3 className="mt-3 font-display text-base font-bold text-slate-900">{tpl.name}</h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   {tpl.description}
                 </p>
@@ -443,34 +443,34 @@ export default function TemplatesPage() {
                   {tpl.rules.map((rule) => (
                     <div
                       key={rule.id}
-                      className="rounded-xl border border-slate-100 bg-slate-50 p-3"
+                      className="rounded-md border border-zinc-200 bg-slate-50 p-3"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-slate-900">
                           {rule.sort_order}. {rule.title}
                         </span>
                       </div>
-                      <div className="mt-1.5 flex flex-wrap gap-1 text-[10px] font-medium text-slate-600 tabular-nums">
-                        <span className="rounded border border-slate-200 bg-white px-1.5 py-0.5">
+                      <div className="mt-1.5 flex flex-wrap gap-1 font-mono text-[10px] font-medium text-slate-600 tabular-nums">
+                        <span className="rounded-sm border border-zinc-200 bg-white px-1.5 py-0.5">
                           {rule.allowed_formats}
                         </span>
                         {rule.allowed_formats !== "PDF_ONLY" && (
-                          <span className="rounded border border-slate-200 bg-white px-1.5 py-0.5">
+                          <span className="rounded-sm border border-zinc-200 bg-white px-1.5 py-0.5">
                             Nitidez ≥ {rule.min_sharpness_score}
                           </span>
                         )}
                         {rule.must_match_target_tax_id && (
-                          <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-700">
+                          <span className="rounded-sm border border-zinc-300 bg-zinc-100 px-1.5 py-0.5 text-slate-800">
                             CPF/CNPJ Mod-11
                           </span>
                         )}
                         {rule.max_age_days && (
-                          <span className="rounded bg-sky-50 px-1.5 py-0.5 text-sky-700">
+                          <span className="rounded-sm border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-slate-700">
                             ≤ {rule.max_age_days} dias
                           </span>
                         )}
                         {rule.allow_scanned_pdf_assisted_review && rule.allowed_formats !== "IMAGE_ONLY" && (
-                          <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-700">
+                          <span className="rounded-sm border border-emerald-300/80 bg-emerald-50/75 px-1.5 py-0.5 text-emerald-800">
                             Revisão Assistida
                           </span>
                         )}
@@ -480,12 +480,12 @@ export default function TemplatesPage() {
                 </div>
               </div>
 
-              <div className="mt-5 border-t border-slate-100 pt-4">
+              <div className="mt-5 border-t border-zinc-200 pt-4">
                 <Link
                   href="/requests/new"
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-zinc-300 bg-zinc-100/70 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-zinc-200/70"
                 >
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
                   Usar Template em Nova Coleta
                 </Link>
               </div>

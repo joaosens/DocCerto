@@ -185,8 +185,8 @@ export default function PublicClientPortalPage() {
   if (error || !checklist) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
-        <div className="rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-sm">
-          <h1 className="text-lg font-bold text-slate-900">Link indisponível</h1>
+        <div className="rounded-md border border-rose-300/80 bg-white p-6 text-center shadow-2xs">
+          <h1 className="font-display text-lg font-bold text-slate-900">Link indisponível</h1>
           <p className="mt-2 text-sm text-rose-700">{error || "Solicitação não encontrada."}</p>
         </div>
       </div>
@@ -208,30 +208,30 @@ export default function PublicClientPortalPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-14">
-      {/* Cabeçalho Acolhedor Mobile-First */}
-      <header className="border-b border-slate-200 bg-white">
+      {/* Cabeçalho Mobile-First Sens Labs Factory */}
+      <header className="border-b border-zinc-200 bg-zinc-100/90">
         <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-emerald-400">
+              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-steel/40 bg-obsidian text-ice">
                 <FileCheck2 className="h-4 w-4" />
               </div>
-              <span className="text-sm font-bold text-slate-900">DocCerto</span>
+              <span className="font-display text-sm font-bold text-slate-900">DocCerto</span>
               <SectorBadge sector={checklist.template_sector} />
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+            <div className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-300/80 bg-emerald-50/75 px-2.5 py-1 font-mono text-[11px] font-semibold text-emerald-800">
               <Lock className="h-3 w-3" />
               Ambiente Seguro · Zero Cadastro
             </div>
           </div>
 
           <div className="mt-4">
-            <p className="text-xs font-medium text-slate-500 tabular-nums">
+            <p className="font-mono text-xs font-medium text-slate-500 tabular-nums">
               Protocolo {checklist.protocol_code} · Titular {checklist.target_tax_id_type}{" "}
               {checklist.target_tax_id_masked}
             </p>
-            <h1 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
+            <h1 className="mt-1 font-display text-xl font-bold text-slate-900 sm:text-2xl">
               Olá, {checklist.client_name}
             </h1>
             <p className="mt-1 text-sm text-slate-600">
@@ -240,14 +240,14 @@ export default function PublicClientPortalPage() {
           </div>
 
           {/* Barra de Progresso */}
-          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold tabular-nums">
+          <div className="mt-4 rounded-md border border-zinc-200 bg-white p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs font-semibold tabular-nums">
               <span
                 className={
                   isAllValidated
-                    ? "text-emerald-700"
+                    ? "text-emerald-800"
                     : isAllSubmittedAwaitingReview
-                      ? "text-indigo-700"
+                      ? "text-slate-800"
                       : "text-slate-800"
                 }
               >
@@ -263,14 +263,14 @@ export default function PublicClientPortalPage() {
                 {submittedCount}/{checklist.total_items_count} ({progressPct}%)
               </span>
             </div>
-            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-200">
+            <div className="mt-2 h-2 overflow-hidden rounded-sm bg-zinc-200">
               <div
-                className={`h-full rounded-full transition-all duration-300 ${
+                className={`h-full rounded-sm transition-all duration-300 ${
                   isAllValidated
-                    ? "bg-emerald-500"
+                    ? "bg-emerald-600"
                     : isAllSubmittedAwaitingReview
-                      ? "bg-indigo-600"
-                      : "bg-slate-900"
+                      ? "bg-slate-600"
+                      : "bg-obsidian"
                 }`}
                 style={{ width: `${progressPct}%` }}
               />
@@ -281,11 +281,11 @@ export default function PublicClientPortalPage() {
 
       <main className="mx-auto max-w-3xl space-y-5 px-4 pt-6 sm:px-6">
         {isAllValidated && (
-          <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-5 shadow-sm">
+          <div className="rounded-md border border-emerald-300/80 bg-emerald-50/75 p-5 shadow-2xs">
             <div className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" />
               <div>
-                <h2 className="text-base font-bold text-emerald-950">
+                <h2 className="font-display text-base font-bold text-emerald-950">
                   Dossiê 100% Homologado e Enviado ao Escritório!
                 </h2>
                 <p className="mt-1 text-sm text-emerald-800">
@@ -297,14 +297,14 @@ export default function PublicClientPortalPage() {
         )}
 
         {isAllSubmittedAwaitingReview && (
-          <div className="rounded-2xl border border-indigo-300 bg-indigo-50 p-5 shadow-sm">
+          <div className="rounded-md border border-zinc-300 bg-zinc-100 p-5 shadow-2xs">
             <div className="flex items-start gap-3">
-              <Eye className="mt-0.5 h-6 w-6 shrink-0 text-indigo-600" />
+              <Eye className="mt-0.5 h-6 w-6 shrink-0 text-slate-700" />
               <div>
-                <h2 className="text-base font-bold text-indigo-950">
+                <h2 className="font-display text-base font-bold text-slate-900">
                   Documentos Enviados — {assistedCount} item(ns) em Revisão Assistida
                 </h2>
-                <p className="mt-1 text-sm text-indigo-800">
+                <p className="mt-1 text-sm text-slate-700">
                   Você enviou um PDF escaneado sem camada de texto. Ele já foi aprovado na conferência óptica de nitidez e está na fila rápida do analista para confirmação.
                 </p>
               </div>
