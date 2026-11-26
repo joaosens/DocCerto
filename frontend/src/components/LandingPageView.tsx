@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId } from "react";
+import React, { useId, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -9,11 +9,12 @@ import {
   FileCheck2,
   KeyRound,
   LayoutDashboard,
+  Loader2,
   Lock,
   Sparkles,
   UserPlus,
 } from "lucide-react";
-import type { AuthSession } from "@/lib/api";
+import { demoLogin, type AuthSession } from "@/lib/api";
 import { InteractiveOnboardingPreview } from "@/components/InteractiveOnboardingPreview";
 import {
   MultiTenantVaultSvg,
@@ -61,6 +62,20 @@ export function LandingPageView({
   activeSession,
   onEnterDashboard,
 }: LandingPageViewProps) {
+  const [demoLoading, setDemoLoading] = useState(false);
+
+  const handleQuickDemo = async () => {
+    setDemoLoading(true);
+    try {
+      await demoLogin("exata-contabil");
+      if (onEnterDashboard) {
+        onEnterDashboard();
+      }
+    } finally {
+      setDemoLoading(false);
+    }
+  };
+
   return (
     <div className="relative isolate min-h-screen bg-obsidian text-ice">
       {/* Blueprint Grid & Ambient Sheen */}
@@ -195,6 +210,22 @@ export function LandingPageView({
                 <KeyRound className="h-4 w-4 text-titanium" />
                 Acessar Painel B2B
               </Link>
+
+              {!activeSession && (
+                <button
+                  type="button"
+                  disabled={demoLoading}
+                  onClick={() => void handleQuickDemo()}
+                  className="inline-flex items-center gap-2 rounded-md border border-emerald-500/40 bg-obsidian px-4 py-3 text-sm font-semibold text-emerald-300 transition hover:bg-graphite disabled:opacity-60"
+                >
+                  {demoLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-4 w-4" />
+                  )}
+                  {demoLoading ? "Abrindo Painel..." : "Testar Painel Demo (1 Clique)"}
+                </button>
+              )}
             </div>
           </div>
 

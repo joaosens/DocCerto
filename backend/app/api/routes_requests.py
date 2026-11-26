@@ -716,10 +716,19 @@ def preview_submitted_item_file(
 @router.get("/{request_id}/export-zip")
 def export_dossier_zip(
     request_id: int,
+    enforce_paywall: bool = Query(default=False),
     analyst: AnalystUser = Depends(get_current_analyst),
     session: Session = Depends(get_session),
 ) -> StreamingResponse:
     req = _get_tenant_request_or_404(session, request_id, analyst.tenant_id)
+    tenant = session.get(Tenant, analyst.tenant_id)
+    if (enforce_paywall or (tenant and tenant.plan_status == "LOCKED")) and (
+        tenant is None or tenant.plan_status != "ACTIVE_PRO"
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_402_PAYMENT_REQUIRED,
+            detail="Assinatura/pagamento pendente. Ative o Plano Pro via Pix ou Cartão (Mercado Pago) para liberar o download do Dossiê .ZIP e Certificado SHA-256.",
+        )
 
     template = session.get(PlaybookTemplate, req.template_id)
     if template is None:

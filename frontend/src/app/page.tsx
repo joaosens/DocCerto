@@ -6,9 +6,11 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  CreditCard,
   Download,
   ExternalLink,
   FolderCheck,
+  Lock,
   MessageCircle,
   Plus,
   RefreshCw,
@@ -18,18 +20,21 @@ import {
   Trash2,
 } from "lucide-react";
 import {
+  fetchPaymentStatus,
   fetchRequests,
   getExportZipUrl,
   getStoredAuth,
   type AuthSession,
   type CollectionRequestSummary,
   type DashboardKPIs,
+  type PaymentStatusResponse,
 } from "@/lib/api";
 import {
   getLandingPreviewMode,
   setLandingPreviewMode,
   VIEW_MODE_EVENT,
 } from "@/components/AppShell";
+import { CheckoutPaywallModal } from "@/components/CheckoutPaywallModal";
 import { LandingPageView } from "@/components/LandingPageView";
 import { SectorBadge, StatusBadge } from "@/components/StatusBadge";
 
@@ -42,6 +47,15 @@ const EMPTY_KPIS: DashboardKPIs = {
   saved_minutes_estimate: 0,
 };
 
+function formatCentsBrl(cents: number): string {
+  const safe = Math.max(0, Math.trunc(cents || 0));
+  const reais = Math.floor(safe / 100);
+  const centavos = safe % 100;
+  return `R$ ${reais.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${centavos
+    .toString()
+    .padStart(2, "0")}`;
+}
+
 function AuthenticatedDashboard({
   onOpenLandingPreview,
 }: {
@@ -53,14 +67,21 @@ function AuthenticatedDashboard({
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatusResponse | null>(null);
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const [pendingZipUrl, setPendingZipUrl] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchRequests(statusFilter === "ALL" ? undefined : statusFilter);
+      const [data, pay] = await Promise.all([
+        fetchRequests(statusFilter === "ALL" ? undefined : statusFilter),
+        fetchPaymentStatus(),
+      ]);
       setKpis(data.kpis);
       setRequests(data.items);
+      setPaymentStatus(pay);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao carregar solicitações.");
     } finally {
@@ -140,6 +161,67 @@ function AuthenticatedDashboard({
           </Link>
         </div>
       </div>
+
+      {/* Banner de Assinatura / Checkout Mercado Pago */}
+      {paymentStatus && (
+        <div
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-md border px-5 py-3.5 shadow-2xs ${
+            paymentStatus.is_unlocked
+              ? "border-emerald-300/80 bg-emerald-50/75"
+              : "border-steel/40 bg-obsidian text-ice"
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${
+                paymentStatus.is_unlocked
+                  ? "border-emerald-300 bg-white text-emerald-700"
+                  : "border-emerald-500/40 bg-graphite text-emerald-400"
+              }`}
+            >
+              {paymentStatus.is_unlocked ? (
+                <ShieldCheck className="h-4 w-4" />
+              ) : (
+                <Lock className="h-4 w-4" />
+              )}
+            </div>
+            <div>
+              <p
+                className={`font-display text-sm font-bold ${
+                  paymentStatus.is_unlocked ? "text-emerald-950" : "text-ice"
+                }`}
+              >
+                {paymentStatus.is_unlocked
+                  ? "Plano Pro B2B Ativo • Downloads .ZIP e Certificados SHA-256 Liberados"
+                  : "Plano Trial Ativo • Coleta Ilimitada Liberada (Downloads .ZIP bloqueados no Paywall)"}
+              </p>
+              <p
+                className={`text-xs ${
+                  paymentStatus.is_unlocked ? "text-emerald-800" : "text-silver/80"
+                }`}
+              >
+                {paymentStatus.is_unlocked
+                  ? `Assinatura confirmada (${paymentStatus.payment_provider || "MERCADOPAGO"}).`
+                  : `Ative o Plano Pro por ${formatCentsBrl(paymentStatus.plan_price_cents)}/mês via Pix Instantâneo ou Cartão Mercado Pago para baixar os pacotes .ZIP.`}
+              </p>
+            </div>
+          </div>
+
+          {!paymentStatus.is_unlocked && (
+            <button
+              type="button"
+              onClick={() => {
+                setPendingZipUrl(null);
+                setPaywallOpen(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700"
+            >
+              <CreditCard className="h-3.5 w-3.5" />
+              {`Desbloquear Plano Pro (${formatCentsBrl(paymentStatus.plan_price_cents)}/mês)`}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* 4 KPIs de Alto Impacto */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -381,8 +463,19 @@ function AuthenticatedDashboard({
                           </Link>
 
                           <a
-                            href={getExportZipUrl(req.id)}
-                            title="Baixar Pacote Renomeado + Certificado (.ZIP)"
+                            href={getExportZipUrl(req.id, true)}
+                            onClick={(e) => {
+                              if (!paymentStatus?.is_unlocked) {
+                                e.preventDefault();
+                                setPendingZipUrl(getExportZipUrl(req.id, true));
+                                setPaywallOpen(true);
+                              }
+                            }}
+                            title={
+                              paymentStatus?.is_unlocked
+                                ? "Baixar Pacote Renomeado + Certificado (.ZIP)"
+                                : "Ative o Plano Pro (Pix/Cartão) para liberar o download .ZIP"
+                            }
                             className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-mono text-xs font-semibold ${
                               req.validated_items_count === req.total_items_count &&
                               req.total_items_count > 0
@@ -390,7 +483,11 @@ function AuthenticatedDashboard({
                                 : "border border-zinc-300 bg-zinc-100 text-slate-700 hover:bg-zinc-200"
                             }`}
                           >
-                            <Download className="h-3.5 w-3.5" />
+                            {paymentStatus?.is_unlocked ? (
+                              <Download className="h-3.5 w-3.5" />
+                            ) : (
+                              <Lock className="h-3.5 w-3.5" />
+                            )}
                             .ZIP
                           </a>
                         </div>
@@ -403,6 +500,15 @@ function AuthenticatedDashboard({
           </table>
         </div>
       </div>
+
+      <CheckoutPaywallModal
+        open={paywallOpen}
+        onClose={() => setPaywallOpen(false)}
+        paymentStatus={paymentStatus}
+        onUnlocked={(updated) => setPaymentStatus(updated)}
+        pendingDownloadUrl={pendingZipUrl}
+        blockedAttemptsSaved={kpis.total_blocked_attempts}
+      />
     </div>
   );
 }

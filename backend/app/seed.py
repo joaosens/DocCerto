@@ -176,6 +176,7 @@ def _ensure_tenant(
         cnpj=cnpj,
         lgpd_retention_days=lgpd_retention_days,
         lgpd_auto_purge=lgpd_auto_purge,
+        plan_price_cents=get_settings().PLAN_PRICE_CENTS,
     )
     session.add(tenant)
     session.commit()

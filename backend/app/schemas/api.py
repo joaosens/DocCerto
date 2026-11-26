@@ -24,6 +24,55 @@ class TenantRead(BaseModel):
     cnpj: str
     lgpd_retention_days: int
     lgpd_auto_purge: bool
+    plan_status: str = "TRIAL"
+    plan_price_cents: int = 9700
+    is_unlocked: bool = False
+
+
+class PaymentStatusRead(BaseModel):
+    tenant_id: int
+    tenant_name: str
+    plan_status: str
+    is_unlocked: bool
+    plan_price_cents: int
+    payment_provider: str | None = None
+    external_charge_id: str | None = None
+    pix_copy_paste: str | None = None
+    pix_qr_base64: str | None = None
+    unlocked_at: datetime.datetime | None = None
+
+
+class CheckoutPixRequest(BaseModel):
+    payer_email: str | None = Field(default=None, max_length=200)
+
+
+class CheckoutPixResponse(BaseModel):
+    tenant_id: int
+    plan_status: str
+    payment_provider: str
+    external_charge_id: str
+    amount_cents: int
+    pix_copy_paste: str
+    pix_qr_base64: str | None = None
+
+
+class CheckoutCardRequest(BaseModel):
+    payer_email: str | None = Field(default=None, max_length=200)
+
+
+class CheckoutCardResponse(BaseModel):
+    tenant_id: int
+    plan_status: str
+    payment_provider: str
+    preference_id: str
+    amount_cents: int
+    checkout_url: str
+
+
+class WebhookAckResponse(BaseModel):
+    received: bool
+    payment_status: str
+    tenant_id: int | None = None
 
 
 class AnalystUserRead(BaseModel):

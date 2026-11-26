@@ -12,6 +12,7 @@ import {
 import { prevalidateFileInBrowser } from "@/lib/client-prevalidator";
 import { SmartDocumentSlot, type SlotFeedback } from "@/components/SmartDocumentSlot";
 import { SectorBadge } from "@/components/StatusBadge";
+import { TestSamplePicker } from "@/components/TestSamplePicker";
 
 export default function PublicClientPortalPage() {
   const params = useParams<{ token: string }>();
@@ -292,6 +293,13 @@ export default function PublicClientPortalPage() {
             </div>
           </div>
         )}
+
+        {/* Modo Demonstração: Testar Validador com 1 Clique */}
+        <TestSamplePicker
+          checklist={checklist}
+          busy={busyRuleId !== null}
+          onInjectFile={handleFileSubmission}
+        />
 
         {/* Lista de Slots Inteligentes */}
         <div className="space-y-4">

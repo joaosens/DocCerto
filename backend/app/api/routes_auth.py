@@ -81,6 +81,9 @@ def _to_tenant_read(tenant: Tenant) -> TenantRead:
         cnpj=tenant.cnpj,
         lgpd_retention_days=tenant.lgpd_retention_days,
         lgpd_auto_purge=tenant.lgpd_auto_purge,
+        plan_status=tenant.plan_status,
+        plan_price_cents=get_settings().PLAN_PRICE_CENTS,
+        is_unlocked=(tenant.plan_status == "ACTIVE_PRO"),
     )
 
 
@@ -157,6 +160,7 @@ def signup(
         cnpj=tax_digits,
         lgpd_retention_days=30,
         lgpd_auto_purge=True,
+        plan_price_cents=get_settings().PLAN_PRICE_CENTS,
     )
     session.add(tenant)
     session.commit()

@@ -69,6 +69,29 @@ def _is_legacy_schema(eng: Engine) -> bool:
     return False
 
 
+def _ensure_tenant_billing_columns(eng: Engine) -> None:
+    """Adiciona colunas de assinatura/checkout em bancos SQLite/PostgreSQL já existentes."""
+    inspector = inspect(eng)
+    if "tenants" not in set(inspector.get_table_names()):
+        return
+    existing_cols = {col["name"] for col in inspector.get_columns("tenants")}
+    additions: list[tuple[str, str]] = [
+        ("plan_status", "VARCHAR(32) NOT NULL DEFAULT 'TRIAL'"),
+        ("plan_price_cents", "INTEGER NOT NULL DEFAULT 9700"),
+        ("payment_provider", "VARCHAR(32)"),
+        ("external_charge_id", "VARCHAR(96)"),
+        ("pix_copy_paste", "VARCHAR(512)"),
+        ("pix_qr_base64", "TEXT"),
+        ("unlocked_at", "TIMESTAMP"),
+    ]
+    missing = [(col, ddl) for col, ddl in additions if col not in existing_cols]
+    if not missing:
+        return
+    with eng.begin() as conn:
+        for col, ddl in missing:
+            conn.execute(text(f"ALTER TABLE tenants ADD COLUMN {col} {ddl}"))
+
+
 def init_db(target_engine: Engine | None = None) -> None:
     """Garante criação de todas as tabelas SQLModel (recria schema legado v0.1 se detectado)."""
     import app.models.entities  # noqa: F401
@@ -96,6 +119,7 @@ def init_db(target_engine: Engine | None = None) -> None:
                 conn.execute(text("PRAGMA foreign_keys = ON"))
 
     SQLModel.metadata.create_all(eng)
+    _ensure_tenant_billing_columns(eng)
 
 
 def get_session() -> Generator[Session, None, None]:

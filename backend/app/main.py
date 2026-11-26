@@ -12,6 +12,7 @@ from sqlmodel import Session
 from app import db as db_module
 from app.api.routes_auth import router as auth_router
 from app.api.routes_lgpd import router as lgpd_router
+from app.api.routes_payments import router as payments_router
 from app.api.routes_portal import router as portal_router
 from app.api.routes_requests import router as requests_router
 from app.api.routes_templates import router as templates_router
@@ -62,6 +63,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(auth_router)
+    app.include_router(payments_router)
     app.include_router(templates_router)
     app.include_router(requests_router)
     app.include_router(lgpd_router)

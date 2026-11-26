@@ -1,81 +1,93 @@
-# DocCerto — Portal B2B "Zero-Cobrança" de Coleta & Pré-Validação Determinística
+# DocCerto — Guia do Usuário, Comercial & Operação (Sens Labs)
 
-O **DocCerto** elimina o retrabalho diário no WhatsApp de escritórios de contabilidade, imobiliárias, departamentos pessoais (RH/Admissão) e despachantes. O cliente recebe um link único sem senha (`/c/[token]`) e cada arquivo enviado passa por uma **dupla barreira determinística** (HTML5 `<canvas>` no navegador + `Pillow`/`numpy`/`pypdf` no backend FastAPI) — zero custo de LLM, zero dependências binárias frágeis (`opencv-python`, `tesseract`, `poppler`).
+## 🎯 Resumo do Escopo
 
-## Inicialização Rápida (2 Comandos)
+O **DocCerto** é um portal B2B "Zero-Cobrança" de coleta guiada de documentos que **barra fotos tremidas/escuras, PDFs protegidos por senha, comprovantes vencidos e CPFs divergentes antes de chegar à sua equipe**. Cada pacote aprovado é entregue automaticamente renomeado em `.ZIP`, acompanhado de um **Certificado de Conformidade (`.PDF`)** com hashes `SHA-256` e governança **LGPD** integrada.
 
-### Opção 1: Execução Local (Backend `:8000` + Frontend `:3000`)
+---
 
-**1. Backend (FastAPI + SQLite local + Seed automático):**
+## 👤 Perfil do Usuário
+
+- **Para quem é:** Escritórios de Contabilidade, Departamentos Pessoais (Admissão CLT / RH), Imobiliárias (Análise de Locação PF/PJ) e Despachantes Documentais.
+- **Qual dor resolve:** Analistas perdem horas diárias no WhatsApp abrindo fotos borradas de CNH/RG, contas de luz de anos anteriores, faturas bancárias bloqueadas por senha ou documentos emitidos no CPF de terceiros. O DocCerto transfere 100% dessa triagem para uma dupla barreira automática (navegador do cliente + auditoria determinística no servidor), eliminando cobranças manuais e padronizando os arquivos para importação direta no ERP/folha.
+
+---
+
+## 🚀 Passo a Passo de Uso
+
+### 1. Acesso ao Painel Multi-Tenant
+1. Acesse a plataforma em `/` e clique em **Criar Conta B2B** (`/signup`) para provisionar seu escritório isolado (já vem com playbook padrão configurado), ou clique em **Entrar** (`/login`).
+2. **Atalho de Avaliação:** Para explorar imediatamente uma conta já populada, clique em **"Testar Painel Demo (1 Clique)"** na página inicial ou **"Acesso Rápido: Entrar com Escritório Demo (1 Clique)"** no login.
+
+### 2. Escolha ou Personalização do Template (Playbook)
+- Em **Templates & Regras** (`/templates`), utilize os playbooks prontos (*Admissão CLT Zero-Papel*, *Locação Imobiliária Express*, *Abertura de Empresa Simples Nacional*) ou crie novos definindo:
+  - Formato exigido (`IMAGE_ONLY`, `PDF_ONLY` ou `PDF_OR_IMAGE`);
+  - Nitidez mínima Laplaciana (padrão `85`);
+  - Conferência matemática Módulo-11 do CPF/CNPJ do titular;
+  - Janela máxima de emissão (ex.: `90 dias` para comprovante de endereço);
+  - Palavras-chave obrigatórias e permissão de **Revisão Assistida** para PDFs escaneados sem camada de texto.
+
+### 3. Geração do Link Único de Coleta (`/requests/new`)
+1. Clique em **Gerar Novo Link** (`/requests/new`).
+2. Selecione o Template, informe Nome/Razão Social, WhatsApp/E-mail e o **CPF ou CNPJ do cliente** (validado em tempo real no Módulo-11).
+3. Envie o link gerado (`/c/[token]`) via botão direto de **WhatsApp** ou copie a URL. O cliente **não precisa criar conta nem senha**.
+
+### 4. Experiência do Cliente no Portal Público (`/c/[token]`)
+- Ao selecionar ou fotografar um arquivo no celular, o **pré-validador HTML5 `<canvas>`** verifica foco, exposição e estrutura PDF em menos de $300\text{ ms}$, e o servidor FastAPI revalida 100% das regras físicas, datas e CPF/CNPJ:
+  - **Arquivo ruim:** É recusado na hora com instrução prática (*"Como resolver em 10 segundos"*), incrementando o contador de **Cobranças Evitadas**.
+  - **PDF escaneado sem texto (quando permitido):** Passa na checagem de nitidez e vai para **Revisão Assistida**, permitindo ao analista aprovar ou recusar com 1 clique em `/requests/[id]`.
+  - **Modo Demonstração no Portal:** Expanda **"Modo Demonstração: Testar Validador com 1 Clique"** no topo de `/c/[token]` para simular todos os bloqueios (*Foto Borrada*, *Foto Escura*, *PDF com Senha*, *PDF Vencido*, *CPF de Terceiro*) ou preencher todos os documentos válidos em 1 clique.
+
+### 5. Conferência, Dossiê `.ZIP` & Governança LGPD (`/requests/[id]` e `/lgpd`)
+- Quando todos os itens são homologados, a solicitação muda automaticamente para **`READY_FOR_REVIEW`** (*Pronto p/ Baixar*).
+- No detalhe (`/requests/[id]`), confira o **Radar Zero-Cobrança** (linha do tempo de envios ruins barrados), gere mensagens inteligentes de WhatsApp para itens ainda pendentes e clique em **Baixar Pacote Renomeado + Protocolo (.ZIP)** para obter:
+  - `00_CERTIFICADO_CONFORMIDADE.pdf` com protocolo, métricas técnicas e hashes `SHA-256`;
+  - Todos os arquivos padronizados (`01_DOC_IDENTIDADE_52998224725.jpg`, `02_COMP_ENDERECO_52998224725.pdf`, etc.).
+- Em **LGPD & Expurgo** (`/lgpd`), configure o prazo de retenção (padrão `30 dias`) para remoção automática dos binários preservando os protocolos e hashes `SHA-256`.
+
+---
+
+## 💳 Fluxo de Pagamento (Mercado Pago)
+
+O DocCerto libera o cadastro, a criação de links e a pré-validação dos clientes no modo **Trial**, protegendo a exportação oficial do **Pacote `.ZIP` + Certificado `SHA-256`** com Paywall Server-Side (`HTTP 402`) até a ativação do **Plano Pro B2B (padrão R$ 97,00/mês, configurável via variável de ambiente `PLAN_PRICE_CENTS` em centavos inteiros, ex.: `9700`)**:
+
+1. **Transparência de Preço e Retorno:** O banner do painel e a janela de checkout exibem dinamicamente o valor mensal configurado em `PLAN_PRICE_CENTS` (padrão **R$ 97,00/mês**) junto ao total de envios ruins já barrados e minutos de analista economizados.
+2. **Pix Transparente (Mercado Pago):**
+   - Ao clicar em **Desbloquear Plano Pro** ou tentar baixar um `.ZIP`, escolha **"Gerar QR Code Pix Instantâneo (Mercado Pago)"**.
+   - Escaneie o **QR Code** gerado ou copie o código **Pix Copia e Cola**. O painel consulta a confirmação automaticamente a cada 4 segundos e libera todos os downloads `.ZIP` assim que o Webhook (`HMAC-SHA256`) confirmar o pagamento. *(Em ambiente local `localhost`, há o botão auxiliar de simulação de confirmação Pix para testes de QA).*
+3. **Cartão de Crédito em até 12x (Mercado Pago Checkout Pro):**
+   - Clique em **"Pagar com Cartão em até 12x (Checkout Pro)"** para ser redirecionado ao ambiente oficial do Mercado Pago e ativar o plano após aprovação.
+
+---
+
+## 💡 Dicas de Otimização
+
+- **Use o Botão de Cobrança Inteligente WhatsApp:** Se um cliente travar em alguma pendência, clique em **"Gerar Mensagem de Cobrança WhatsApp"** dentro de `/requests/[id]`. O texto já vem pronto citando exatamente o que falta e o motivo técnico da última recusa.
+- **Mantenha a Revisão Assistida ativa para Contas de Consumo:** Alguns bancos ou concessionárias geram PDFs sem camada de texto selecionável (somente imagem). Com `allow_scanned_pdf_assisted_review` ativo, o DocCerto garante que a imagem está nítida antes de encaminhá-la para aprovação rápida do analista.
+- **Ative o Expurgo Automático LGPD:** Reduza passivos jurídicos mantendo a janela de retenção alinhada ao fechamento do seu processo (ex.: `15` ou `30 dias`). Mesmo após o expurgo físico dos arquivos, o `00_CERTIFICADO_CONFORMIDADE.pdf` continua registrando todos os hashes `SHA-256` que comprovam a autenticidade dos documentos coletados.
+
+---
+
+## ⚙️ Referência Técnica Rápida (Ambiente Local & QA)
 
 ```powershell
+# 1. Backend (FastAPI + SQLite offline-ready na porta :8000)
 cd backend
-.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
-```
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
 
-*(Caso ainda não tenha criado o ambiente virtual: `uv venv backend/.venv --python 3.12 && uv pip install --python backend/.venv/Scripts/python.exe -r backend/requirements.txt`)*
-
-**2. Frontend (Next.js App Router):**
-
-```powershell
+# 2. Frontend (Next.js 14 App Router na porta :3000)
 cd frontend
 npm run dev
 ```
 
-Acesse:
-- **Painel do Escritório:** `http://localhost:3000`
-- **Swagger da API:** `http://localhost:8000/docs`
-
-### Opção 2: Docker Compose
-
-```bash
-docker compose up --build
-```
-
----
-
-## Como Demonstrar os Bloqueios Automáticos em 30 Segundos
-
-1. Abra o painel do escritório em `http://localhost:3000`.
-2. Na linha **`COL-2026-0002` (Rafael Mendes Ferreira — Admissão CLT Zero-Papel)**, clique em **Portal** (ou acesse `http://localhost:3000/c/22222222-2222-4222-8222-222222222202`).
-3. Expanda o painel **Modo Demonstração: Testar Validador com 1 Clique** e teste os arquivos reais de `sample_docs/`:
-   - **Testar Foto Borrada** (`rg_borrado_invalido.jpg`) -> barrado instantaneamente no navegador por variância Laplaciana baixa (`IMAGE_BLURRY`).
-   - **Testar Foto Escura** (`rg_escuro_invalido.jpg`) -> barrado instantaneamente por luminância média abaixo de `45` (`IMAGE_TOO_DARK`).
-   - **Testar PDF com Senha** (`fatura_protegida_senha.pdf`) -> barrado no scanner de bytes por dicionário `/Encrypt` (`PDF_PASSWORD_PROTECTED`).
-   - **Testar PDF Vencido (2023)** (`comprovante_vencido_2023.pdf`) -> barrado no servidor FastAPI por expiração acima de `90` dias (`DOCUMENT_EXPIRED`).
-   - **Testar CPF de Terceiro** (`certidao_outro_cpf.pdf`) -> barrado por divergência de titularidade Módulo-11 (`TAX_ID_MISMATCH`).
-4. Clique nos arquivos válidos (**Comprovante Residência Válido** e **Certidão Negativa Válida**). Assim que todos os itens forem homologados, a solicitação muda automaticamente para **`READY_FOR_REVIEW`**.
-5. Volte ao painel do analista (`/requests/2`), observe o histórico no **Radar Zero-Cobrança** e clique em **Baixar Pacote Renomeado + Protocolo (.ZIP)** para obter o arquivo compactado com os documentos padronizados e o **`00_CERTIFICADO_CONFORMIDADE.pdf`** com hashes `SHA-256`.
-
----
-
-## Fórmulas & Regras Determinísticas Implementadas
-
-### 1. Inspeção Óptica de Imagens (`image_forensics/analyzer.py` e `client-prevalidator.ts`)
-- **Magic bytes estritos:** aceita exclusivamente assinaturas binárias JPEG (`\xFF\xD8\xFF`) e PNG (`\x89PNG\r\n\x1A\n`).
-- **Resolução mínima:** $\min(W, H) \ge 600\text{ px}$ e $\max(W, H) \ge 800\text{ px}$ (com redimensionamento proporcional para lado maior $= 1000\text{ px}$ antes da convolução).
-- **Luminância ITU-R BT.601:**
-  $$Y = 0.299 R + 0.587 G + 0.114 B$$
-  - $\mu_Y < 45 \Rightarrow$ `IMAGE_TOO_DARK`
-  - $\mu_Y > 242 \Rightarrow$ `IMAGE_OVEREXPOSED`
-- **Nitidez por Variância do Laplaciano 2D ($\sigma_L^2$):**
-  $$K_L = \begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}, \quad \sigma_L^2 = \frac{1}{N} \sum_{i,j} (L_{i,j} - \mu_L)^2$$
-  - $\sigma_L^2 < \text{min\_sharpness\_score}$ (padrão `85.0`) $\Rightarrow$ `IMAGE_BLURRY`
-
-### 2. Inspeção Estrutural e Documental de PDFs (`pdf_inspector/`)
-- **Criptografia e estrutura (`pypdf`):** verifica cabeçalho `%PDF-`, rejeita `reader.is_encrypted` (`PDF_PASSWORD_PROTECTED`) e confere intervalo de páginas (`INVALID_PAGE_COUNT`).
-- **Titularidade Módulo-11 (`br_validators.py`):** calcula e valida os dois dígitos verificadores de CPF (11 dígitos) e CNPJ (14 dígitos), bloqueando documentos emitidos para terceiros (`TAX_ID_MISMATCH`).
-- **Palavras-chave e janela temporal (`max_age_days`):** normalização sem acentos (`NFKD`) e extração de datas brasileiras (`DD/MM/AAAA` e `DD de <mês> de AAAA`) exigindo recência dentro da janela configurada (`DOCUMENT_EXPIRED`).
-
----
-
-## Testes Automatizados
+Para executar a suíte de testes automatizados (`pytest`) e o build de produção do frontend:
 
 ```powershell
-# Backend (unitários forenses + Módulo-11 + fluxo E2E + exportação ZIP)
-backend\.venv\Scripts\pytest.exe backend/tests -v
+# Backend (33 testes: forense de imagem, PDF, Módulo-11, LGPD, Multi-Tenant e Mercado Pago)
+cd backend
+.\.venv\Scripts\pytest.exe -v
 
-# Frontend (checagem estrita TypeScript + build de produção)
+# Frontend
 cd frontend
 npx tsc --noEmit
 npm run build

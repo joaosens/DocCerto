@@ -10,10 +10,11 @@ import {
   KeyRound,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   UserPlus,
 } from "lucide-react";
 import { AuthLayout } from "@/components/AuthLayout";
-import { signupTenantAccount, type TemplateSector } from "@/lib/api";
+import { demoLogin, signupTenantAccount, type TemplateSector } from "@/lib/api";
 import { formatTaxIdInput, onlyDigits, validateCnpj } from "@/lib/br-docs";
 
 export default function SignupPage() {
@@ -57,6 +58,19 @@ export default function SignupPage() {
           ? err.message
           : "Não foi possível provisionar o tenant agora."
       );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      await demoLogin("exata-contabil");
+      router.push("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha no acesso demo.");
     } finally {
       setLoading(false);
     }
@@ -246,6 +260,16 @@ export default function SignupPage() {
           >
             <Building2 className="h-4 w-4" />
             {loading ? "Provisionando Tenant Isolado..." : "Criar Tenant e Acessar Painel"}
+          </button>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => void handleDemoLogin()}
+            className="flex w-full items-center justify-center gap-2 rounded-md border border-emerald-500/35 bg-emerald-950/30 px-4 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-950/50 disabled:opacity-60"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Acesso Rápido: Entrar com Escritório Demo (1 Clique)
           </button>
         </form>
 

@@ -18,6 +18,51 @@ export interface TenantInfo {
   cnpj: string;
   lgpd_retention_days: number;
   lgpd_auto_purge: boolean;
+  plan_status?: string;
+  plan_price_cents?: number;
+  is_unlocked?: boolean;
+}
+
+export interface PaymentStatusResponse {
+  tenant_id: number;
+  tenant_name: string;
+  plan_status: string;
+  is_unlocked: boolean;
+  plan_price_cents: number;
+  payment_provider: string | null;
+  external_charge_id: string | null;
+  pix_copy_paste: string | null;
+  pix_qr_base64: string | null;
+  unlocked_at: string | null;
+}
+
+export interface CheckoutPixResponse {
+  tenant_id: number;
+  plan_status: string;
+  payment_provider: string;
+  external_charge_id: string;
+  amount_cents: number;
+  pix_copy_paste: string;
+  pix_qr_base64: string | null;
+}
+
+export interface CheckoutCardResponse {
+  tenant_id: number;
+  plan_status: string;
+  payment_provider: string;
+  preference_id: string;
+  amount_cents: number;
+  checkout_url: string;
+}
+
+export interface SampleDocInfo {
+  filename: string;
+  label: string;
+  description: string;
+  kind: "VALID" | "INVALID";
+  expected_outcome: string;
+  recommended_rule_code: string | null;
+  size_bytes: number;
 }
 
 export interface AnalystUserInfo {
@@ -346,6 +391,17 @@ export async function signupTenantAccount(payload: SignupInput): Promise<AuthSes
   return auth;
 }
 
+export async function demoLogin(tenantSlug = "exata-contabil"): Promise<AuthSession> {
+  const resp = await fetch(`${API_BASE_URL}/api/auth/demo-login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tenant_slug: tenantSlug }),
+  });
+  const auth = await handleJson<AuthSession>(resp, false);
+  setStoredAuth(auth);
+  return auth;
+}
+
 export async function fetchAuthMe(): Promise<{ user: AnalystUserInfo; tenant: TenantInfo }> {
   const resp = await authFetch("/api/auth/me", { cache: "no-store" });
   return handleJson<{ user: AnalystUserInfo; tenant: TenantInfo }>(resp, true);
@@ -464,10 +520,76 @@ export async function purgeRequestFiles(
   return handleJson<LgpdPurgeExecutionResponse>(resp, true);
 }
 
-export function getExportZipUrl(id: number | string): string {
+export function getExportZipUrl(id: number | string, enforcePaywall = false): string {
   const token = getAccessToken();
-  const suffix = token ? `?access_token=${encodeURIComponent(token)}` : "";
-  return `${API_BASE_URL}/api/requests/${id}/export-zip${suffix}`;
+  const params = new URLSearchParams();
+  if (token) params.set("access_token", token);
+  if (enforcePaywall) params.set("enforce_paywall", "true");
+  const qs = params.toString();
+  return `${API_BASE_URL}/api/requests/${id}/export-zip${qs ? `?${qs}` : ""}`;
+}
+
+export async function fetchPaymentStatus(): Promise<PaymentStatusResponse> {
+  const resp = await authFetch("/api/payments/status", { cache: "no-store" });
+  return handleJson<PaymentStatusResponse>(resp, true);
+}
+
+export async function createPixCheckout(payerEmail?: string): Promise<CheckoutPixResponse> {
+  const resp = await authFetch("/api/payments/checkout-pix", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...(payerEmail?.trim() ? { payer_email: payerEmail.trim() } : {}),
+    }),
+  });
+  return handleJson<CheckoutPixResponse>(resp, true);
+}
+
+export async function createCardCheckout(payerEmail?: string): Promise<CheckoutCardResponse> {
+  const resp = await authFetch("/api/payments/checkout-card", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...(payerEmail?.trim() ? { payer_email: payerEmail.trim() } : {}),
+    }),
+  });
+  return handleJson<CheckoutCardResponse>(resp, true);
+}
+
+export async function simulatePaymentConfirm(): Promise<PaymentStatusResponse> {
+  const resp = await authFetch("/api/payments/simulate-confirm", {
+    method: "POST",
+  });
+  return handleJson<PaymentStatusResponse>(resp, true);
+}
+
+export async function fetchSampleDocs(): Promise<SampleDocInfo[]> {
+  const resp = await fetch(`${API_BASE_URL}/api/public/samples`, {
+    cache: "no-store",
+  });
+  return handleJson<SampleDocInfo[]>(resp, false);
+}
+
+export async function fetchSampleDocAsFile(
+  sample: SampleDocInfo,
+  publicToken?: string,
+  ruleId?: number
+): Promise<File> {
+  const params = new URLSearchParams();
+  if (publicToken) params.set("public_token", publicToken);
+  if (ruleId) params.set("rule_id", String(ruleId));
+  const qs = params.toString();
+  const resp = await fetch(
+    `${API_BASE_URL}/api/public/samples/${encodeURIComponent(sample.filename)}${qs ? `?${qs}` : ""}`,
+    { cache: "no-store" }
+  );
+  if (!resp.ok) {
+    throw new Error(`Falha ao baixar amostra '${sample.filename}' (HTTP ${resp.status}).`);
+  }
+  const blob = await resp.blob();
+  const mime =
+    sample.filename.toLowerCase().endsWith(".pdf") ? "application/pdf" : "image/jpeg";
+  return new File([blob], sample.filename, { type: mime });
 }
 
 export function getItemFileUrl(requestId: number | string, ruleId: number | string): string {

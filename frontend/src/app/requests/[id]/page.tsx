@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Eye,
   FileText,
+  Lock,
   MessageCircle,
   ShieldAlert,
   ShieldCheck,
@@ -21,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  fetchPaymentStatus,
   fetchRequestDetail,
   fetchWhatsAppReminder,
   getExportZipUrl,
@@ -29,10 +31,12 @@ import {
   reviewSubmittedItem,
   updateRequestStatus,
   type CollectionRequestDetail,
+  type PaymentStatusResponse,
   type SubmittedItemWithRule,
   type WhatsAppReminderResponse,
 } from "@/lib/api";
 import { formatBytes, formatDateTimePtBr } from "@/lib/br-docs";
+import { CheckoutPaywallModal } from "@/components/CheckoutPaywallModal";
 import { RejectionTelemetryCard } from "@/components/RejectionTelemetryCard";
 import { SectorBadge, StatusBadge } from "@/components/StatusBadge";
 
@@ -62,13 +66,21 @@ export default function RequestDetailPage() {
   const [confirmPurge, setConfirmPurge] = useState(false);
   const [purging, setPurging] = useState(false);
 
+  // Paywall & Mercado Pago Checkout state
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatusResponse | null>(null);
+  const [paywallOpen, setPaywallOpen] = useState(false);
+
   const loadDetail = useCallback(async () => {
     if (!requestId) return;
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchRequestDetail(requestId);
+      const [data, pay] = await Promise.all([
+        fetchRequestDetail(requestId),
+        fetchPaymentStatus(),
+      ]);
       setDetail(data);
+      setPaymentStatus(pay);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao carregar dossiê.");
     } finally {
@@ -318,11 +330,23 @@ export default function RequestDetailPage() {
           )}
 
           <a
-            href={getExportZipUrl(detail.id)}
+            href={getExportZipUrl(detail.id, true)}
+            onClick={(e) => {
+              if (!paymentStatus?.is_unlocked) {
+                e.preventDefault();
+                setPaywallOpen(true);
+              }
+            }}
             className="inline-flex items-center gap-2 rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-emerald-800"
           >
-            <Download className="h-4 w-4" />
-            Baixar Pacote Renomeado + Protocolo (.ZIP)
+            {paymentStatus?.is_unlocked ? (
+              <Download className="h-4 w-4" />
+            ) : (
+              <Lock className="h-4 w-4" />
+            )}
+            {paymentStatus?.is_unlocked
+              ? "Baixar Pacote Renomeado + Protocolo (.ZIP)"
+              : "Desbloquear & Baixar Pacote (.ZIP)"}
           </a>
         </div>
       </div>
@@ -696,6 +720,14 @@ export default function RequestDetailPage() {
           </div>
         </div>
       )}
+      <CheckoutPaywallModal
+        open={paywallOpen}
+        onClose={() => setPaywallOpen(false)}
+        paymentStatus={paymentStatus}
+        onUnlocked={(updated) => setPaymentStatus(updated)}
+        pendingDownloadUrl={getExportZipUrl(detail.id, true)}
+        blockedAttemptsSaved={detail.blocked_attempts_count}
+      />
     </div>
   );
 }

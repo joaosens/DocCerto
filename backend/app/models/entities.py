@@ -22,6 +22,13 @@ class Tenant(SQLModel, table=True):
     cnpj: str = Field(max_length=20)
     lgpd_retention_days: int = Field(default=30)
     lgpd_auto_purge: bool = Field(default=True)
+    plan_status: str = Field(default="TRIAL", max_length=32)
+    plan_price_cents: int = Field(default=9700)
+    payment_provider: str | None = Field(default=None, max_length=32)
+    external_charge_id: str | None = Field(default=None, max_length=96)
+    pix_copy_paste: str | None = Field(default=None, max_length=512)
+    pix_qr_base64: str | None = Field(default=None)
+    unlocked_at: datetime.datetime | None = Field(default=None)
     created_at: datetime.datetime = Field(default_factory=utcnow)
 
 

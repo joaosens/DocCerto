@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import logoFavicon from "@/assets/Logo.webp";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 
@@ -63,7 +64,9 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/og-image.svg",
+    icon: logoFavicon.src,
+    shortcut: logoFavicon.src,
+    apple: logoFavicon.src,
   },
 };
 

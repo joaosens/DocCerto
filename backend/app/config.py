@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 APP_DIR = Path(__file__).resolve().parent
@@ -38,6 +39,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        populate_by_name=True,
     )
 
     APP_NAME: str = "DocCerto API"
@@ -65,6 +67,10 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     # Payments (Mercado Pago — opcional até o projeto habilitar cobrança)
+    PLAN_PRICE_CENTS: int = Field(
+        default=9700,
+        validation_alias=AliasChoices("PLAN_PRICE_CENTS", "PRO_PLAN_PRICE_CENTS"),
+    )
     MERCADOPAGO_ACCESS_TOKEN: str | None = None
     MERCADOPAGO_PUBLIC_KEY: str | None = None
     MERCADOPAGO_WEBHOOK_SECRET: str | None = None
@@ -94,6 +100,12 @@ class Settings(BaseSettings):
     PDF_FUTURE_DUE_DATE_TOLERANCE_DAYS: int = 35
     PBKDF2_ITERATIONS: int = 120_000
     SEED_ON_STARTUP: bool = True
+
+    @model_validator(mode="after")
+    def _validate_pricing(self) -> "Settings":
+        if self.PLAN_PRICE_CENTS <= 0:
+            raise ValueError("PLAN_PRICE_CENTS deve ser maior que zero.")
+        return self
 
     @property
     def frontend_url(self) -> str:
@@ -126,6 +138,15 @@ class Settings(BaseSettings):
     @property
     def jwt_expire_minutes(self) -> int:
         return self.ACCESS_TOKEN_EXPIRE_MINUTES
+
+    @property
+    def is_production(self) -> bool:
+        db_lower = self.DATABASE_URL.strip().lower()
+        if db_lower.startswith(("postgres://", "postgresql://", "postgresql+")):
+            return True
+        if self.ENV.strip().lower() == "production" and _extract_host(self.APP_DOMAIN) not in LOCAL_HOSTS:
+            return True
+        return False
 
 
 @lru_cache

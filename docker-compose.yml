@@ -11,6 +11,7 @@ services:
       STORAGE_DIR: /app/backend/storage/requests
       SAMPLE_DOCS_DIR: /app/sample_docs
       MAX_UPLOAD_MB: "15"
+      PLAN_PRICE_CENTS: ${PLAN_PRICE_CENTS:-9700}
     volumes:
       - ./backend/storage:/app/backend/storage
 
